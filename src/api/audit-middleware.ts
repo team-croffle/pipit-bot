@@ -23,6 +23,8 @@ const RULES: ActionRule[] = [
   { method: 'PUT', pattern: /^\/api\/guild-events$/, action: 'member-events.update' },
   { method: 'PUT', pattern: /^\/api\/github-notify$/, action: 'github-notify.update' },
   { method: 'PUT', pattern: /^\/api\/accounts$/, action: 'accounts.update' },
+  { method: 'PUT', pattern: /^\/api\/calendar\/settings$/, action: 'calendar.settings' },
+  { method: 'POST', pattern: /^\/api\/calendar\/refresh$/, action: 'calendar.refresh' },
   { method: 'POST', pattern: /^\/api\/users$/, action: 'users.create' },
   { method: 'PATCH', pattern: /^\/api\/users\/([^/]+)$/, action: 'users.update', target: 1 },
   {
