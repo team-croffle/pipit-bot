@@ -33,6 +33,7 @@ import { mountAccountRoutes } from './routes/accounts.js';
 import { mountAuditRoutes } from './routes/audit.js';
 import { mountAuthMethodRoutes } from './routes/auth-methods.js';
 import { mountAuthRoutes } from './routes/auth.js';
+import { mountCalendarRoutes } from './routes/calendar.js';
 import { mountFeatureRoutes } from './routes/features.js';
 import { mountGithubNotifyRoutes } from './routes/github-notify.js';
 import { mountGithubWebhookRoutes } from './routes/github-webhook.js';
@@ -125,6 +126,9 @@ export function createApp(config: EnvConfig): Hono<{ Variables: ApiVariables }> 
   mountAuthRoutes(app, config);
   mountUserRoutes(app, config);
   mountLanguageRoutes(app);
+  mountCalendarRoutes(app, {
+    serviceAccountEmail: config.googleServiceAccount?.clientEmail ?? null,
+  });
 
   mountMeRoutes(app);
 
