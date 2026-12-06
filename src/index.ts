@@ -5,6 +5,8 @@ import { loadAccountLinks } from './lib/account-links.js';
 import { startAuditRetention } from './lib/audit/retention.js';
 import { loadAuditSettings } from './lib/audit/settings.js';
 import { startAuth } from './lib/auth/start.js';
+import { startCalendarWatch } from './lib/calendar/cache.js';
+import { setCalendarAccount } from './lib/calendar/google.js';
 import { loadCalendarSettings } from './lib/calendar/settings.js';
 import { CustomClient } from './lib/client.js';
 import { closeDatabase, connectDatabase } from './lib/db/client.js';
@@ -49,6 +51,8 @@ const main = async () => {
     await loadPlaybackOptions();
     await loadCalendarSettings();
     startWorkerWatch();
+    setCalendarAccount(env.googleServiceAccount);
+    startCalendarWatch();
     startAuditRetention();
     startPlayRetention();
     startApiServer(env, {
