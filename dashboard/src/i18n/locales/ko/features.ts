@@ -24,6 +24,13 @@ export const features: typeof en = {
     label: '리액션 롤',
     help: '끄면 패널은 그대로 두고 반응해도 역할을 주지 않습니다.',
   },
+  calendar: {
+    label: '캘린더',
+    help: '/calendar와 캘린더 페이지가 팀 캘린더를 읽습니다. 꺼도 설정은 남습니다.',
+  },
+  unavailable: {
+    'no-credentials': '먼저 환경 변수에 Google 서비스 계정 키가 있어야 합니다.',
+  },
   loadFailed: '기능 상태를 불러오지 못했습니다.',
   setFailed: '바꾸지 못했습니다.',
 };

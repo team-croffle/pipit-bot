@@ -7,7 +7,7 @@ export const nav: typeof en = {
   github: 'GitHub 리마인더',
   invites: '초대 로거',
   reactionRoles: '리액션 롤',
-  calendar: '캘린더 연동',
+  calendar: '캘린더',
   polls: '투표',
   operations: '운영',
   settlement: '음악 결산',

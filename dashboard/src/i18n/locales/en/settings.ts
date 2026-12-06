@@ -10,7 +10,6 @@ export const settings = {
   featuresTitle: 'Per-feature switches',
   featuresDescription:
     'Switch features on and off one by one. Switching one off also removes its Discord commands (Discord can take a moment to catch up).',
-  plannedCalendar: 'Calendar integration',
   plannedPolls: 'Polls integration',
   auditTitle: 'Audit log',
   auditDescription:

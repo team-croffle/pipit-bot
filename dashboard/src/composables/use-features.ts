@@ -10,7 +10,16 @@ export type Feature =
   | 'invites'
   | 'memberMessages'
   | 'joinRoles'
-  | 'reactionRoles';
+  | 'reactionRoles'
+  | 'calendar';
+
+/** Why a switch cannot go on (the calendar without a service account). */
+export type FeatureUnavailable = 'no-credentials';
+
+interface FeaturesAnswer {
+  features: Record<Feature, boolean>;
+  availability?: Partial<Record<Feature, FeatureUnavailable>>;
+}
 
 interface FeatureItem {
   key: Feature;
@@ -41,6 +50,7 @@ export const FEATURE_LIST: FeatureItem[] = [
   featureItem('memberMessages', '/invites'),
   featureItem('joinRoles', '/invites'),
   featureItem('reactionRoles', '/reaction-roles'),
+  featureItem('calendar', '/calendar'),
 ];
 
 /** Which switches govern a page — the notice above it names the ones that are off. */
@@ -50,6 +60,7 @@ export const PAGE_FEATURES: Record<string, Feature[]> = {
   '/logs': ['audit'],
   '/invites': ['invites', 'memberMessages', 'joinRoles'],
   '/reaction-roles': ['reactionRoles'],
+  '/calendar': ['calendar'],
 };
 
 /** The sidebar dims an item whose main feature is off. */
@@ -59,17 +70,22 @@ export const NAV_FEATURE: Record<string, Feature> = {
   '/logs': 'audit',
   '/invites': 'invites',
   '/reaction-roles': 'reactionRoles',
+  '/calendar': 'calendar',
 };
 
 /** One copy for the whole app: the sidebar, the page notice and the settings page share it. */
 const states = ref<Record<Feature, boolean> | null>(null);
+const availability = ref<Partial<Record<Feature, FeatureUnavailable>>>({});
 const loadError = ref('');
+
+function apply(answer: FeaturesAnswer): void {
+  states.value = answer.features;
+  availability.value = answer.availability ?? {};
+}
 
 async function load(): Promise<void> {
   try {
-    states.value = (
-      await fetchJson<{ features: Record<Feature, boolean> }>('/api/settings/features')
-    ).features;
+    apply(await fetchJson<FeaturesAnswer>('/api/settings/features'));
     loadError.value = '';
   } catch (cause) {
     loadError.value = cause instanceof Error ? cause.message : t('features.loadFailed');
@@ -79,12 +95,7 @@ async function load(): Promise<void> {
 /** Returns an error message, or '' when the switch moved. */
 async function set(feature: Feature, on: boolean): Promise<string> {
   try {
-    states.value = (
-      await putJson<{ features: Record<Feature, boolean> }>('/api/settings/features', {
-        feature,
-        on,
-      })
-    ).features;
+    apply(await putJson<FeaturesAnswer>('/api/settings/features', { feature, on }));
     return '';
   } catch (cause) {
     return cause instanceof Error ? cause.message : t('features.setFailed');
@@ -95,6 +106,11 @@ function isOff(feature: Feature): boolean {
   return states.value?.[feature] === false;
 }
 
+/** The reason a switch cannot go on, or undefined when it can. */
+function unavailable(feature: Feature): FeatureUnavailable | undefined {
+  return availability.value[feature];
+}
+
 export function useFeatures() {
-  return { states, loadError, load, set, isOff };
+  return { states, availability, loadError, load, set, isOff, unavailable };
 }

@@ -12,7 +12,6 @@ export const settings: typeof en = {
   featuresTitle: '기능별 on/off',
   featuresDescription:
     '기능 단위로 켜고 끕니다. 끄면 그 기능의 디스코드 명령도 사라집니다(디스코드에 반영되는 데 잠시 걸릴 수 있어요).',
-  plannedCalendar: '캘린더 연동',
   plannedPolls: '투표 연동',
   auditTitle: '감사 로그',
   auditDescription:

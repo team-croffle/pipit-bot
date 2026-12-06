@@ -35,13 +35,12 @@
   const readOnly = !me.canWriteSettings;
   const { t } = useI18n();
 
-  const { states, loadError, set, load } = useFeatures();
+  const { states, loadError, set, load, unavailable } = useFeatures();
   const busy = ref<Feature | null>(null);
   const failure = ref('');
 
   /** Not built yet — shown so the list reads as the whole plan. */
   const planned = computed(() => [
-    { key: 'calendar', label: t('settings.plannedCalendar'), to: '/calendar', version: 'v0.9' },
     { key: 'polls', label: t('settings.plannedPolls'), to: '/polls', version: 'v0.10' },
   ]);
 
@@ -141,12 +140,19 @@
                     {{ feature.label }}
                   </RouterLink>
                   <p class="text-muted-foreground mt-0.5 text-xs">{{ feature.help }}</p>
+                  <p
+                    v-if="unavailable(feature.key)"
+                    class="text-muted-foreground mt-1 text-xs font-medium"
+                    :data-feature-unavailable="feature.key"
+                  >
+                    {{ t(`features.unavailable.${unavailable(feature.key)}`) }}
+                  </p>
                 </div>
                 <Switch
                   :data-feature="feature.key"
                   :aria-label="feature.label"
                   :model-value="states?.[feature.key] ?? false"
-                  :disabled="readOnly || busy !== null"
+                  :disabled="readOnly || busy !== null || unavailable(feature.key) !== undefined"
                   @update:model-value="(value) => toggle(feature.key, value === true)"
                 />
               </div>
