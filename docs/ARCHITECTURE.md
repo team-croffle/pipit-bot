@@ -72,8 +72,9 @@ Inside the process:
   ([015](./decisions/015_v0.7.0_bot-side-volume.md), [021](./decisions/021_v0.7.5_playback-options.md)).
 - **HTTP API** — a Hono app on the Node HTTP server, started before the client logs in. Dashboard routes require a
   signed-in session; changing settings also requires an admin group. Worker callbacks require the internal token.
-- **In memory** — the music job registry, the player's queue and history, short-lived caches of GitHub lists. All of it
-  is rebuilt or forgotten on restart.
+- **In memory** — the music job registry, the player's queue and history, short-lived caches of GitHub lists, and the
+  team calendars' next 30 days, read from Google every five minutes ([028](./decisions/028_v0.9.0_calendar.md)). All of
+  it is rebuilt or forgotten on restart.
 - **In the database** — tracked GitHub messages, the music channels' banner messages, invite counts, the audit log,
   playlists, reaction-role panels, the GitHub ↔ Discord account links ([024](./decisions/024_v0.8.0_database.md)) and the
   music play history, which the recaps count in SQL ([025](./decisions/025_v0.8.1_music-recap.md)). Each store loads its rows into memory at start-up, so the code that reads

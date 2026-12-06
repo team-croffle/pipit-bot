@@ -39,6 +39,9 @@ GITHUB_APP_ID=
 GITHUB_APP_PRIVATE_KEY=
 GITHUB_APP_PRIVATE_KEY_PATH=
 GITHUB_APP_INSTALLATION_ID=
+# Google service account that reads the team calendars (optional, see Calendar)
+GOOGLE_SERVICE_ACCOUNT_KEY_PATH=
+GOOGLE_SERVICE_ACCOUNT_KEY=
 MUSIC_WORKER_URL=http://music-worker:8080
 # PostgreSQL (required); the workspace compose sets these for its postgres service
 DATABASE_HOST=
@@ -114,7 +117,7 @@ The server defaults and the per-feature overrides are on the settings page's **L
 
 ### Data: a database and `data/`
 
-What the bot **produces and keeps adding to** lives in **PostgreSQL** (required): tracked GitHub messages, the music channels' banner messages, invite counts, the audit log, playlists, reaction-role panels, the dashboard's users and their sessions (with the GitHub ↔ Discord account links) and the music play history. **Settings a person opens and edits** stay JSON files under `data/` (`runtime-config.json`, `guild-events.json`, `github-notify.json`, `playback-options.json`, `features.json`, `audit-settings.json`, `music-recap.json`, `auth-settings.json`, `language.json`; gitignored) — when the dashboard is locked out, they can still be fixed in an editor. Mount `./pipit-bot/data:/app/data` in Docker.
+What the bot **produces and keeps adding to** lives in **PostgreSQL** (required): tracked GitHub messages, the music channels' banner messages, invite counts, the audit log, playlists, reaction-role panels, the dashboard's users and their sessions (with the GitHub ↔ Discord account links) and the music play history. **Settings a person opens and edits** stay JSON files under `data/` (`runtime-config.json`, `guild-events.json`, `github-notify.json`, `playback-options.json`, `features.json`, `audit-settings.json`, `music-recap.json`, `auth-settings.json`, `language.json`, `calendar-settings.json`; gitignored) — when the dashboard is locked out, they can still be fixed in an editor. Mount `./pipit-bot/data:/app/data` in Docker.
 
 - **Starting** — the bot waits for the database for up to two minutes (a container that is still starting is fine), then applies its migrations. Without a database to connect to it does not start
 - **Upgrading from a release without a database** — on its first start the bot moves each file it now keeps in the database into it, once, and renames the file to `*.migrated` (it is not deleted). The log says what was moved
@@ -245,13 +248,33 @@ Every track that plays is recorded — the track, how long it actually played, h
 - **`/recap [period]`** — your own recap, shown only to you, in your Discord language (Korean or English)
 - **Settings** — the settings page's 음악 결산 card, kept in `data/music-recap.json`: recording (on), posting (off), the channel, the time zone periods follow (`Asia/Seoul`), how many tracks a recap lists (10). A posted recap's language is a language setting (see [Languages](#languages)); one chosen here before v0.8.3 is carried over once. Recaps start with the plays recorded from v0.8.1 on
 
+## Calendar
+
+The bot reads the team's **Google calendars** and shows what is coming up — on the dashboard's **캘린더** page and with `/calendar` in Discord. Reminders built on it (birthdays, meetings, release dates, team events) come in the next version; this one connects, reads and shows ([decision 028](./docs/decisions/028_v0.9.0_calendar.md)).
+
+It reads as a **Google service account**, with read access only — a sign-in by a person would need Google to review the app, or break every seven days. To set it up:
+
+1. In the [Google Cloud console](https://console.cloud.google.com/), pick or create a project and enable the **Google Calendar API**
+2. Under **IAM & Admin › Service accounts**, create a service account (it needs no roles), then **Keys › Add key › JSON** and keep the file as a secret
+3. Give the key to the bot as `GOOGLE_SERVICE_ACCOUNT_KEY_PATH` (the file, which is how a mounted secret usually arrives) or `GOOGLE_SERVICE_ACCOUNT_KEY` (the JSON itself, raw or base64-encoded); the path wins when both are set. Restart the bot
+4. In Google Calendar, open each calendar's **Settings and sharing** → **Share with specific people** → add the service account's address (the dashboard shows it, with a copy button) with **See all event details**
+5. Copy the calendar's **Calendar ID** from **Integrate calendar** and add it on the dashboard, choosing what kind of events it holds
+
+Without a key the calendar stays switched off and the rest of the bot works as before; a key that is set but cannot be read stops the start with a message saying which variable is wrong.
+
+- **One kind per calendar** — birthdays, meetings, releases or team events. Keep one Google calendar per kind; the reminders tell events apart by it. Google's own **Birthdays** calendar cannot be shared with anyone, so make an ordinary calendar with yearly repeating all-day events instead
+- **What is read** — every five minutes, and at once when the calendars change, the next 30 days of each calendar: the title, the times, the location and the link. Descriptions and attendees are never asked for. Events are kept in memory only; Google holds them
+- **Status** — each calendar shows whether it reads, or why not: not shared with the service account (or a wrong ID), the key refused, or Google unreachable (the last events read stay shown)
+- **Settings** — `data/calendar-settings.json`: the calendars (`id`, `kind`, an optional `label`) and the time zone that decides what "today" is (`Asia/Seoul`); at most 20 calendars
+- **`/calendar [range] [kind]`** — today or the next 7 days, one kind or all, shown only to you; times appear in your own clock
+
 ## Feature switches
 
-The **설정** page switches seven features on and off: music, GitHub notifications, the audit log, invite tracking, join and leave messages, join roles and reaction roles. A missing `data/features.json` means everything is on, as before; the GitHub switch is the same as the master switch on the GitHub page.
+The **설정** page switches eight features on and off: music, GitHub notifications, the audit log, invite tracking, join and leave messages, join roles, reaction roles and the calendar. The calendar switch can go on only once a Google service account is configured. A missing `data/features.json` means everything is on, as before; the GitHub switch is the same as the master switch on the GitHub page.
 
 Off means off everywhere:
 
-- **Commands** — a switched-off feature's slash commands leave Discord's menus (music's commands, and `/remind` for GitHub) and come back when it is switched on; Discord can take a moment to show the change. `/help` lists only what is on
+- **Commands** — a switched-off feature's slash commands leave Discord's menus (music's commands, `/remind` for GitHub, `/calendar` for the calendar) and come back when it is switched on; Discord can take a moment to show the change. `/help` lists only what is on
 - **Music** — switching it off stops playback and leaves the voice channel; the music channel's banner says music is off and messages there are left alone
 - **The others** — nothing is recorded while the audit log is off (the switching itself is); invites are neither traced nor counted and the record channel stays quiet; join and leave messages and join roles are skipped; reacting to a reaction-role panel does nothing
 - **Dashboard** — a page whose feature is off still opens, with a notice and a link back to the settings; its sidebar item is dimmed
@@ -299,6 +322,7 @@ Dev streams are stored in `../shared/`.
 All commands are **slash commands** (since v0.7.1) — type `/` in Discord to see them. There is no command prefix any more. Answers are shown only to the person who used the command.
 
 - `/remind item` — `owner/name #12`, `name #12`, or a pull request or issue link; reminds whoever it is waiting on, in the repository's notification channel. See the reminder section above
+- `/calendar [range] [kind]` — the team calendar's events today or in the next 7 days, optionally one kind. See [Calendar](#calendar)
 - `/help` — lists the commands · `/ping` — checks the bot answers
 
 ### Music commands

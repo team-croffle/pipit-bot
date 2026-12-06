@@ -64,7 +64,7 @@ Discussion of a specific worker implementation does not belong in this repositor
   track is never shown — decision 025). Storage modules keep their rows in memory and write through; feature code never
   touches the driver. A file from before is moved in once with `migrateFile` and kept as `*.migrated`.
 - Runtime settings persist as JSON under `data/` (`runtime-config.json`, `guild-events.json`, `github-notify.json` —
-  routing and the `teams` team-to-role map —, `playback-options.json`, `features.json`, `audit-settings.json`, `music-recap.json`, `auth-settings.json`, `language.json`). No hard-coded settings in source; every loader tolerates a missing file
+  routing and the `teams` team-to-role map —, `playback-options.json`, `features.json`, `audit-settings.json`, `music-recap.json`, `auth-settings.json`, `language.json`, `calendar-settings.json`). No hard-coded settings in source; every loader tolerates a missing file
   and reports a damaged one (`loadSettingsFile`).
 - GitHub notifications: one public route `POST /webhooks/github` with `X-Hub-Signature-256` verification; everything
   substituted into a message is sanitized (`sanitizeGithubText`), only mapped Discord ids may ping, embeds carry the
