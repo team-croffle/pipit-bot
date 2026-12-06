@@ -71,7 +71,8 @@ dashboard/            Vue SPA — dashboard/dist로 빌드되어 / 에서 제공
   스트리밍하면서 직접 적용합니다 ([015](./decisions/015_v0.7.0_bot-side-volume.md), [021](./decisions/021_v0.7.5_playback-options.md)).
 - **HTTP API** — Node HTTP 서버 위의 Hono 앱. 클라이언트가 로그인하기 전에 시작합니다. 대시보드 라우트는 로그인한
   세션이 필요하고, 설정을 바꾸려면 관리자 그룹이어야 합니다. worker 콜백은 내부 토큰이 필요합니다.
-- **메모리** — 음악 작업 레지스트리, 플레이어의 대기열과 기록, GitHub 목록의 짧은 캐시. 재시작하면 다시 만들어지거나
+- **메모리** — 음악 작업 레지스트리, 플레이어의 대기열과 기록, GitHub 목록의 짧은 캐시, 5분마다 Google에서 읽는 팀
+  캘린더의 앞으로 30일([028](./decisions/028_v0.9.0_calendar.md)). 재시작하면 다시 만들어지거나
   사라집니다.
 - **데이터베이스** — 추적 중인 GitHub 메시지, 음악 채널 배너 메시지, 초대 통계, 감사 로그, 재생목록, 리액션 롤 패널,
   GitHub ↔ 디스코드 계정 연결([024](./decisions/024_v0.8.0_database.md)), 결산이 SQL로 세는 음악 재생 기록([025](./decisions/025_v0.8.1_music-recap.md)).
