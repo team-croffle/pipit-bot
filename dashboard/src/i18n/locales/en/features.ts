@@ -22,6 +22,13 @@ export const features = {
     label: 'Reaction roles',
     help: 'Switching it off leaves the panels in place, but reacting gives no role.',
   },
+  calendar: {
+    label: 'Calendar',
+    help: '/calendar and the calendar page read the team calendars. Off leaves the settings in place.',
+  },
+  unavailable: {
+    'no-credentials': 'Needs a Google service account key in the environment first.',
+  },
   loadFailed: 'The feature states could not be loaded.',
   setFailed: 'Could not change it.',
 };

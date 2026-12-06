@@ -42,7 +42,7 @@ export const navSections: NavSection[] = [
       { to: '/github', label: 'nav.github', icon: Github },
       { to: '/invites', label: 'nav.invites', icon: UserPlus },
       { to: '/reaction-roles', label: 'nav.reactionRoles', icon: Smile },
-      { to: '/calendar', label: 'nav.calendar', icon: CalendarDays, planned: 'v0.9' },
+      { to: '/calendar', label: 'nav.calendar', icon: CalendarDays },
       { to: '/polls', label: 'nav.polls', icon: ListChecks, planned: 'v0.10' },
     ],
   },
