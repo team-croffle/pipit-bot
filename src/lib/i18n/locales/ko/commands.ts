@@ -12,6 +12,16 @@ export const commandText: Record<string, string> = {
     'PR이나 이슈가 기다리는 사람에게 다시 알립니다',
   'owner/repo #12, repo #12, or a pull request or issue link':
     'owner/repo #12, repo #12, 또는 PR·이슈 링크',
+  "Show the team calendar's upcoming events (only you see it)":
+    '팀 캘린더의 다가오는 일정을 봅니다 (나에게만 보입니다)',
+  'How far ahead (the next 7 days by default)': '얼마나 앞까지 (기본: 앞으로 7일)',
+  'Only one kind of event': '한 종류의 일정만',
+  Today: '오늘',
+  'The next 7 days': '앞으로 7일',
+  Birthdays: '생일',
+  Meetings: '회의',
+  Releases: '릴리즈',
+  'Team events': '팀 일정',
   'Go back to the previous track; the current one returns to the front of the queue':
     '이전 곡으로 돌아갑니다. 지금 곡은 대기열 맨 앞으로 갑니다',
   'Clear the queue': '대기열을 비웁니다',
