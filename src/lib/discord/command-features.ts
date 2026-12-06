@@ -5,7 +5,8 @@ import { isEnabled, type Feature } from '../features.js';
 
 /**
  * Which feature a slash command belongs to: every command under `commands/music/` is
- * music, `/remind` is GitHub, and the rest (`/help`, `/ping`) always stay.
+ * music, `/remind` is GitHub, `/calendar` is the calendar, and the rest (`/help`,
+ * `/ping`) always stay.
  */
 export function featureOfCommand(command: {
   name: string;
@@ -13,6 +14,9 @@ export function featureOfCommand(command: {
 }): Feature | null {
   if (command.category === 'music') {
     return 'music';
+  }
+  if (command.name === 'calendar') {
+    return 'calendar';
   }
   return command.name === 'remind' ? 'github' : null;
 }

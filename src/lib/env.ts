@@ -5,6 +5,7 @@ import { setup } from '@skyra/env-utilities';
 
 import { rootDir } from './constants.js';
 import { parseAuthEnv, type AuthEnvConfig } from './env-auth.js';
+import { parseGoogleServiceAccount, type GoogleServiceAccountConfig } from './env-google.js';
 
 export interface GithubAppConfig {
   appId: string;
@@ -23,6 +24,8 @@ export interface EnvConfig {
   internalToken: string;
   githubWebhookSecret: string | null;
   githubApp: GithubAppConfig | null;
+  /** Reads team calendars (env-google.ts); null leaves the calendar off. */
+  googleServiceAccount: GoogleServiceAccountConfig | null;
   dashboardAdminGroups: string[];
   /** Dashboard sign-in (env-auth.ts). */
   auth: AuthEnvConfig;
@@ -205,6 +208,7 @@ export function loadEnv(): EnvConfig {
     internalToken,
     githubWebhookSecret: process.env.GITHUB_WEBHOOK_SECRET?.trim() || null,
     githubApp: parseGithubApp(),
+    googleServiceAccount: parseGoogleServiceAccount(),
     dashboardAdminGroups: parseGroupList(process.env.DASHBOARD_ADMIN_GROUPS, ['pipit-admins']),
     auth: parseAuthEnv(nodeEnv),
     dashboardUrl: parseDashboardUrl(),
@@ -259,6 +263,7 @@ export function getEnv(): EnvConfig {
 }
 
 export type { AuthEnvConfig, OidcConfig } from './env-auth.js';
+export type { GoogleServiceAccountConfig } from './env-google.js';
 
 declare module '@sapphire/pieces' {
   interface Container {

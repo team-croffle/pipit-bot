@@ -5,9 +5,10 @@ import { loadAccountLinks } from './lib/account-links.js';
 import { startAuditRetention } from './lib/audit/retention.js';
 import { loadAuditSettings } from './lib/audit/settings.js';
 import { startAuth } from './lib/auth/start.js';
+import { loadCalendarSettings } from './lib/calendar/settings.js';
 import { CustomClient } from './lib/client.js';
 import { closeDatabase, connectDatabase } from './lib/db/client.js';
-import { loadFeatures } from './lib/features.js';
+import { loadFeatures, setFeatureUnavailable } from './lib/features.js';
 import { loadTrackedMessages } from './lib/github/message-tracker.js';
 import { loadGithubNotifySettings } from './lib/github/settings.js';
 import { loadGuildEventSettings } from './lib/guild-event-settings.js';
@@ -36,6 +37,7 @@ const main = async () => {
     await startAuth(env);
     // Before login: the command registry, filled at login, leaves out switched-off features.
     await loadFeatures();
+    setFeatureUnavailable('calendar', env.googleServiceAccount ? null : 'no-credentials');
     await loadAuditSettings();
     // Before the recap's: it may carry the recap's old language setting over.
     await loadLanguageSettings();
@@ -45,6 +47,7 @@ const main = async () => {
     await loadInviteStats();
     await loadPlaylists();
     await loadPlaybackOptions();
+    await loadCalendarSettings();
     startWorkerWatch();
     startAuditRetention();
     startPlayRetention();
