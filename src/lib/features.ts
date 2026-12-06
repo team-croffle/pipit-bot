@@ -19,6 +19,7 @@ export const FEATURES = [
   'memberMessages',
   'joinRoles',
   'reactionRoles',
+  'calendar',
 ] as const;
 
 export type Feature = (typeof FEATURES)[number];
@@ -50,7 +51,40 @@ function allOn(): Record<StoredFeature, boolean> {
     memberMessages: true,
     joinRoles: true,
     reactionRoles: true,
+    calendar: true,
   };
+}
+
+/**
+ * Why a feature cannot be switched on at all, when it cannot. Only the calendar has a
+ * precondition: it reads through a Google service account, so without the key in the
+ * environment it stays off whatever the file says, and the dashboard says why.
+ * Assumed missing until the start says otherwise (`setFeatureUnavailable`).
+ */
+export type FeatureUnavailable = 'no-credentials';
+
+const unavailable = new Map<Feature, FeatureUnavailable>([['calendar', 'no-credentials']]);
+
+export class FeatureUnavailableError extends Error {
+  public constructor(
+    public readonly feature: Feature,
+    public readonly reason: FeatureUnavailable,
+  ) {
+    super(`${feature} cannot be switched on: ${reason}`);
+  }
+}
+
+/** Set once at start, before login — the command registry reads it. */
+export function setFeatureUnavailable(feature: Feature, reason: FeatureUnavailable | null): void {
+  if (reason) {
+    unavailable.set(feature, reason);
+  } else {
+    unavailable.delete(feature);
+  }
+}
+
+export function featureAvailability(): Partial<Record<Feature, FeatureUnavailable>> {
+  return Object.fromEntries(unavailable);
 }
 
 function parse(raw: unknown): Record<StoredFeature, boolean> {
@@ -78,6 +112,9 @@ export async function loadFeatures(): Promise<void> {
 }
 
 export function isEnabled(feature: Feature): boolean {
+  if (unavailable.has(feature)) {
+    return false;
+  }
   return feature === 'github' ? getGithubNotifySettings().enabled : stored[feature];
 }
 
@@ -101,8 +138,15 @@ function save(): Promise<void> {
   return writing;
 }
 
-/** Switches a feature and tells whoever listens (commands, music, …) once it is stored. */
+/**
+ * Switches a feature and tells whoever listens (commands, music, …) once it is stored.
+ * Throws `FeatureUnavailableError` when asked to switch on one that cannot run.
+ */
 export async function setFeature(feature: Feature, on: boolean): Promise<void> {
+  const reason = unavailable.get(feature);
+  if (on && reason) {
+    throw new FeatureUnavailableError(feature, reason);
+  }
   if (isEnabled(feature) === on) {
     return;
   }

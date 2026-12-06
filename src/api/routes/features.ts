@@ -1,6 +1,12 @@
 import type { Hono, MiddlewareHandler } from 'hono';
 
-import { featureStates, isFeature, setFeature } from '../../lib/features.js';
+import {
+  FeatureUnavailableError,
+  featureAvailability,
+  featureStates,
+  isFeature,
+  setFeature,
+} from '../../lib/features.js';
 import { dashboardViewer, dashboardWrite } from '../auth/dashboard.js';
 import type { ApiVariables } from '../context.js';
 
@@ -25,9 +31,16 @@ const noteFeature: MiddlewareHandler<{ Variables: ApiVariables }> = async (c, ne
   await next();
 };
 
-/** The feature switches on the settings page. Changing one needs dashboard admin. */
+function featuresBody() {
+  return { features: featureStates(), availability: featureAvailability() };
+}
+
+/**
+ * The feature switches on the settings page. Changing one needs dashboard admin.
+ * `availability` names the switches that cannot go on, and why (no credentials).
+ */
 export function mountFeatureRoutes(app: Hono<{ Variables: ApiVariables }>): void {
-  app.get('/api/settings/features', dashboardViewer, (c) => c.json({ features: featureStates() }));
+  app.get('/api/settings/features', dashboardViewer, (c) => c.json(featuresBody()));
 
   app.put('/api/settings/features', dashboardViewer, noteFeature, dashboardWrite, async (c) => {
     const body = await c.req.json<FeatureBody>();
@@ -35,7 +48,14 @@ export function mountFeatureRoutes(app: Hono<{ Variables: ApiVariables }>): void
       return c.json({ error: 'feature must be a known feature and on true or false' }, 400);
     }
 
-    await setFeature(body.feature, body.on);
-    return c.json({ features: featureStates() });
+    try {
+      await setFeature(body.feature, body.on);
+    } catch (error) {
+      if (error instanceof FeatureUnavailableError) {
+        return c.json({ error: error.message, reason: error.reason, ...featuresBody() }, 409);
+      }
+      throw error;
+    }
+    return c.json(featuresBody());
   });
 }

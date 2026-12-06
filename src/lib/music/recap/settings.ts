@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { dataDir } from '../../constants.js';
 import { isLanguage, type Language } from '../../i18n/index.js';
 import { loadSettingsFile } from '../../settings-file.js';
+import { isTimeZone } from '../../time-zone.js';
 import { setRecordingGate } from './recorder.js';
 
 /**
@@ -41,19 +42,9 @@ let filePath = join(dataDir, 'music-recap.json');
 let current: RecapSettings = { ...DEFAULTS };
 let loadError: string | null = null;
 
-setRecordingGate(() => current.record);
+export { isTimeZone };
 
-export function isTimeZone(value: unknown): value is string {
-  if (typeof value !== 'string' || value.length === 0) {
-    return false;
-  }
-  try {
-    new Intl.DateTimeFormat('en', { timeZone: value });
-    return true;
-  } catch {
-    return false;
-  }
-}
+setRecordingGate(() => current.record);
 
 /** Checks a whole settings object; returns what is wrong, or the settings. */
 export function validateRecapSettings(raw: unknown): RecapSettings | string {
