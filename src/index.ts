@@ -8,6 +8,7 @@ import { startAuth } from './lib/auth/start.js';
 import { startCalendarWatch } from './lib/calendar/cache.js';
 import { setCalendarAccount } from './lib/calendar/google.js';
 import { loadReminderSettings } from './lib/calendar/reminder-settings.js';
+import { startSentReminderRetention } from './lib/calendar/sent-store.js';
 import { loadCalendarSettings } from './lib/calendar/settings.js';
 import { CustomClient } from './lib/client.js';
 import { closeDatabase, connectDatabase } from './lib/db/client.js';
@@ -57,6 +58,7 @@ const main = async () => {
     startCalendarWatch();
     startAuditRetention();
     startPlayRetention();
+    startSentReminderRetention();
     startApiServer(env, {
       info(message: string) {
         container.logger.info(message);
