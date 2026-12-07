@@ -15,6 +15,13 @@ export const calendar = {
   someUnreadable_one: '{{count}} calendar could not be read',
   someUnreadable_other: '{{count}} calendars could not be read',
   footer: 'Dates in {{zone}}',
+  whenToday: 'today',
+  whenTomorrow: 'tomorrow',
+  whenInDays_one: 'in {{count}} day',
+  whenInDays_other: 'in {{count}} days',
+  sampleTitle: 'Sample event',
+  sampleLocation: 'Meeting room A',
+  sampleNote: 'This is a test reminder with sample content.',
   kind: {
     birthday: 'Birthdays',
     meeting: 'Meetings',

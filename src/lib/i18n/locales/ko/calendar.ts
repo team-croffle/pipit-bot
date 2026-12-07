@@ -17,6 +17,13 @@ export const calendar: typeof en = {
   someUnreadable_one: '캘린더 {{count}}개를 읽지 못했습니다',
   someUnreadable_other: '캘린더 {{count}}개를 읽지 못했습니다',
   footer: '날짜 기준: {{zone}}',
+  whenToday: '오늘',
+  whenTomorrow: '내일',
+  whenInDays_one: '{{count}}일 뒤',
+  whenInDays_other: '{{count}}일 뒤',
+  sampleTitle: '샘플 일정',
+  sampleLocation: '회의실 A',
+  sampleNote: '샘플 내용으로 보낸 시험 알림입니다.',
   kind: {
     birthday: '생일',
     meeting: '회의',
