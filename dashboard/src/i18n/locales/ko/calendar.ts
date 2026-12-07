@@ -26,8 +26,7 @@ export const calendar: typeof en = {
   },
   calendars: {
     title: '캘린더',
-    description:
-      '캘린더마다 한 종류의 일정을 담습니다. 이어서 나올 알림이 이 종류로 일정을 나눕니다.',
+    description: '캘린더마다 한 종류의 일정을 담습니다. 알림도 이 종류를 따릅니다.',
     empty: '아직 캘린더가 없습니다. 추가하면 일정을 읽기 시작합니다.',
     add: '캘린더 추가',
     id: '캘린더 ID',
@@ -105,8 +104,8 @@ export const calendar: typeof en = {
     ruleDay: '당일 {at}',
     ruleDayBefore: '{n}일 전 {at} | {n}일 전 {at} | {n}일 전 {at}',
     ruleTimedHint: '"분 전"은 시간이 있는 일정에, "며칠 전 몇 시"는 종일 일정에 적용됩니다.',
-    ruleKindBefore: '몇 분 전 (시간 일정)',
-    ruleKindDay: '며칠 전 몇 시 (종일 일정)',
+    ruleKindBefore: '분 전 (시간 일정)',
+    ruleKindDay: '일 전 (종일 일정)',
     minutes: '분',
     days: '일',
     at: '시각',

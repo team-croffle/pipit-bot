@@ -24,8 +24,7 @@ export const calendar = {
   },
   calendars: {
     title: 'Calendars',
-    description:
-      'Each calendar holds one kind of event. The reminders coming next tell events apart by it.',
+    description: 'Each calendar holds one kind of event, and its reminders follow that kind.',
     empty: 'No calendar yet. Add one to start reading events.',
     add: 'Add a calendar',
     id: 'Calendar ID',
@@ -103,8 +102,8 @@ export const calendar = {
     ruleDay: 'Same day {at}',
     ruleDayBefore: '{n} days before {at} | {n} day before {at} | {n} days before {at}',
     ruleTimedHint: 'Minutes before apply to events with a time; a day and time to all-day events.',
-    ruleKindBefore: 'Minutes before (timed events)',
-    ruleKindDay: 'Days before, at (all-day events)',
+    ruleKindBefore: 'Minutes before (timed)',
+    ruleKindDay: 'Days before (all-day)',
     minutes: 'Minutes',
     days: 'Days',
     at: 'Time',
