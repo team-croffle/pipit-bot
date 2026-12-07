@@ -8,6 +8,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
 } from 'drizzle-orm/pg-core';
 
 /**
@@ -190,4 +191,41 @@ export const musicRecaps = pgTable(
       .defaultNow(),
   },
   (table) => [primaryKey({ columns: [table.guildId, table.period] })],
+);
+
+/**
+ * Calendar reminders that were sent, or tried (calendar/sent-store.ts) — one row per
+ * event occurrence and rule, so the same reminder never goes out twice, across
+ * restarts too. Holds the event's title for the dashboard's recent list. Kept 60 days.
+ */
+export const calendarRemindersSent = pgTable(
+  'calendar_reminders_sent',
+  {
+    id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+    calendarId: text('calendar_id').notNull(),
+    eventId: text('event_id').notNull(),
+    ruleKey: text('rule_key').notNull(),
+    /** The event's start: an instant, or a `YYYY-MM-DD` date for an all-day event. */
+    occurrence: text('occurrence').notNull(),
+    kind: text('kind').notNull(),
+    title: text('title'),
+    dueAt: timestamp('due_at', { withTimezone: true, mode: 'string' }).notNull(),
+    claimedAt: timestamp('claimed_at', { withTimezone: true, mode: 'string' })
+      .notNull()
+      .defaultNow(),
+    channelId: text('channel_id'),
+    messageId: text('message_id'),
+    /** `pending` while sending, then `sent` or `failed`. */
+    outcome: text('outcome').notNull(),
+    detail: text('detail'),
+  },
+  (table) => [
+    uniqueIndex('calendar_reminders_sent_once').on(
+      table.calendarId,
+      table.eventId,
+      table.ruleKey,
+      table.occurrence,
+    ),
+    index('calendar_reminders_sent_claimed').on(table.claimedAt),
+  ],
 );
