@@ -28,6 +28,7 @@ export const MESSAGE_FEATURES = [
   'reactionRoles',
   'music',
   'recap',
+  'calendar',
 ] as const;
 export type MessageFeature = (typeof MESSAGE_FEATURES)[number];
 
@@ -41,7 +42,14 @@ function defaults(): LanguageSettings {
   return {
     dashboard: null,
     messages: 'en',
-    features: { github: null, memberEvents: null, reactionRoles: null, music: null, recap: null },
+    features: {
+      github: null,
+      memberEvents: null,
+      reactionRoles: null,
+      music: null,
+      recap: null,
+      calendar: null,
+    },
   };
 }
 

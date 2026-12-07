@@ -7,6 +7,7 @@ import { loadAuditSettings } from './lib/audit/settings.js';
 import { startAuth } from './lib/auth/start.js';
 import { startCalendarWatch } from './lib/calendar/cache.js';
 import { setCalendarAccount } from './lib/calendar/google.js';
+import { loadReminderSettings } from './lib/calendar/reminder-settings.js';
 import { loadCalendarSettings } from './lib/calendar/settings.js';
 import { CustomClient } from './lib/client.js';
 import { closeDatabase, connectDatabase } from './lib/db/client.js';
@@ -50,6 +51,7 @@ const main = async () => {
     await loadPlaylists();
     await loadPlaybackOptions();
     await loadCalendarSettings();
+    await loadReminderSettings();
     startWorkerWatch();
     setCalendarAccount(env.googleServiceAccount);
     startCalendarWatch();
