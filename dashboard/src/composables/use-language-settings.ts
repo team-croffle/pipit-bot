@@ -9,7 +9,13 @@ import { t } from '@/i18n';
  */
 
 export type Language = 'en' | 'ko';
-export type MessageFeature = 'github' | 'memberEvents' | 'reactionRoles' | 'music' | 'recap';
+export type MessageFeature =
+  | 'github'
+  | 'memberEvents'
+  | 'reactionRoles'
+  | 'music'
+  | 'recap'
+  | 'calendar';
 
 export interface LanguageSettings {
   dashboard: Language | null;
