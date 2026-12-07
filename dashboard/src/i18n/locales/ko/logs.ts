@@ -96,6 +96,8 @@ export const logs: typeof en = {
     reaction_roles_publish: '리액션 롤 게시',
     calendar_settings: '캘린더 저장',
     calendar_refresh: '캘린더 다시 읽기',
+    calendar_reminders: '캘린더 알림 저장',
+    calendar_reminders_test: '시험 알림 보내기',
     member_join: '입장',
     member_leave: '퇴장',
   },

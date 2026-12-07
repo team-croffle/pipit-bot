@@ -138,7 +138,10 @@ export function mountCalendarReminderRoutes(app: Hono<{ Variables: ApiVariables 
 
   app.get('/api/calendar/reminders/sent', dashboardViewer, async (c) => {
     const limit = Number(c.req.query('limit') ?? 30);
-    return c.json({ sent: await recentReminders(Number.isFinite(limit) ? limit : 30) });
+    return c.json({
+      sent: await recentReminders(Number.isFinite(limit) ? limit : 30),
+      guildId: getConfiguredGuild()?.id ?? null,
+    });
   });
 
   app.post(
