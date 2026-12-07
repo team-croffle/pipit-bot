@@ -117,7 +117,7 @@ The server defaults and the per-feature overrides are on the settings page's **L
 
 ### Data: a database and `data/`
 
-What the bot **produces and keeps adding to** lives in **PostgreSQL** (required): tracked GitHub messages, the music channels' banner messages, invite counts, the audit log, playlists, reaction-role panels, the dashboard's users and their sessions (with the GitHub ↔ Discord account links) and the music play history. **Settings a person opens and edits** stay JSON files under `data/` (`runtime-config.json`, `guild-events.json`, `github-notify.json`, `playback-options.json`, `features.json`, `audit-settings.json`, `music-recap.json`, `auth-settings.json`, `language.json`, `calendar-settings.json`; gitignored) — when the dashboard is locked out, they can still be fixed in an editor. Mount `./pipit-bot/data:/app/data` in Docker.
+What the bot **produces and keeps adding to** lives in **PostgreSQL** (required): tracked GitHub messages, the music channels' banner messages, invite counts, the audit log, playlists, reaction-role panels, the dashboard's users and their sessions (with the GitHub ↔ Discord account links) the music play history and the calendar reminders that were sent. **Settings a person opens and edits** stay JSON files under `data/` (`runtime-config.json`, `guild-events.json`, `github-notify.json`, `playback-options.json`, `features.json`, `audit-settings.json`, `music-recap.json`, `auth-settings.json`, `language.json`, `calendar-settings.json`, `calendar-reminders.json`; gitignored) — when the dashboard is locked out, they can still be fixed in an editor. Mount `./pipit-bot/data:/app/data` in Docker.
 
 - **Starting** — the bot waits for the database for up to two minutes (a container that is still starting is fine), then applies its migrations. Without a database to connect to it does not start
 - **Upgrading from a release without a database** — on its first start the bot moves each file it now keeps in the database into it, once, and renames the file to `*.migrated` (it is not deleted). The log says what was moved
@@ -250,7 +250,7 @@ Every track that plays is recorded — the track, how long it actually played, h
 
 ## Calendar
 
-The bot reads the team's **Google calendars** and shows what is coming up — on the dashboard's **캘린더** page and with `/calendar` in Discord. Reminders built on it (birthdays, meetings, release dates, team events) come in the next version; this one connects, reads and shows ([decision 028](./docs/decisions/028_v0.9.0_calendar.md)).
+The bot reads the team's **Google calendars** and shows what is coming up — on the dashboard's **캘린더** page and with `/calendar` in Discord. Since v0.9.1 it also announces them before they happen — see [Reminders](#reminders) ([decision 028](./docs/decisions/028_v0.9.0_calendar.md)).
 
 It reads as a **Google service account**, with read access only — a sign-in by a person would need Google to review the app, or break every seven days. To set it up:
 
@@ -267,6 +267,18 @@ Without a key the calendar stays switched off and the rest of the bot works as b
 - **Status** — each calendar shows whether it reads, or why not: not shared with the service account (or a wrong ID), the key refused, or Google unreachable (the last events read stay shown)
 - **Settings** — `data/calendar-settings.json`: the calendars (`id`, `kind`, an optional `label`) and the time zone that decides what "today" is (`Asia/Seoul`); at most 20 calendars
 - **`/calendar [range] [kind]`** — today or the next 7 days, one kind or all, shown only to you; times appear in your own clock
+
+### Reminders
+
+The **알림** card on the calendar page announces events in Discord before they happen, per kind of calendar ([decision 029](./docs/decisions/029_v0.9.1_calendar-reminders.md)):
+
+- **Channel and mentions** — a default channel, which each kind can override, and up to five roles to mention per kind. Mentions go in the plain line above the embed and only the chosen roles can ping. A role that would not be pinged in its channel — not mentionable, and the bot lacks **Mention Everyone** there — is flagged on the card
+- **When** — up to four times per kind: "N minutes before" for events with a time, "N days before at HH:MM" for all-day events, in the calendar's time zone. The built-in times are birthdays on the day at 09:00; meetings 10 minutes before (09:00 on the day if all-day); releases the day before and on the day at 09:00 (an hour before if timed); team events the day before at 09:00 (an hour before if timed). Every kind starts switched off
+- **Wording** — the same embed editor as the GitHub notifications, with `{title}`, `{calendar}`, `{kind}`, `{date}`, `{time}`, `{when}`, `{location}`, `{link}` and `{mentions}`, and the `{name|when set|when empty}` form. Untouched, each kind uses built-in wording in the calendar's message language (see [Languages](#languages)). Event titles and locations are escaped, so a calendar entry cannot forge a mention or a link
+- **Missed reminders** — a reminder that came due while the bot was down still goes out if the event has not started (an all-day event: before its day is over); never after. Each reminder goes out once, across restarts too; a failed one is recorded and not retried
+- **Send a test** — admins can post a sample event to a kind's channel; the roles are written as plain text and nobody is pinged
+- **Recent reminders** — the last 60 days on the same page: when, which event, sent or failed and why, with a link to the message
+- **Settings** — `data/calendar-reminders.json`; what was sent is kept in the database for 60 days
 
 ## Feature switches
 
