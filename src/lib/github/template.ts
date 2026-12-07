@@ -7,6 +7,13 @@
  * what keeps a pull request title from forging mentions or links.
  */
 
+import {
+  findUnusableVariables as findUnusable,
+  parseTemplateText as parseText,
+  readTemplateVariables,
+  renderPlaceholders,
+  stripDisallowedVariables as stripDisallowed,
+} from '../embed/placeholders.js';
 import type { GithubEventToggles } from './settings.js';
 
 const MAX_TEMPLATE_LENGTH = 2000;
@@ -117,27 +124,12 @@ export const EVENT_LABELS: Record<GithubEventKey, string> = {
 };
 
 const NAMES = new Set<string>(TEMPLATE_VARIABLES);
-// WHY: a placeholder is `{name}`, `{name|tail}` or `{name|tail|fallback}`. A branch
-// may carry `{}` to say where the value goes; without one the value is prefixed.
-const PLACEHOLDER = /\{([a-z_]+)((?:\|(?:[^{}|]|\{\})*){0,2})\}/g;
-const VALUE_SLOT = '{}';
 
-function renderBranch(branch: string, value: string): string {
-  return branch.includes(VALUE_SLOT) ? branch.replaceAll(VALUE_SLOT, value) : `${value}${branch}`;
-}
+// The placeholder engine is shared with calendar reminders (lib/embed/placeholders.ts);
+// these keep GitHub's own signatures, bound to its variable list.
 
 /** Returns the variable names a template uses, including any that do not exist. */
-export function readTemplateVariables(template: string): string[] {
-  const found: string[] = [];
-  for (const match of template.matchAll(PLACEHOLDER)) {
-    const name = match[1];
-    if (name && !found.includes(name)) {
-      found.push(name);
-    }
-  }
-
-  return found;
-}
+export { readTemplateVariables };
 
 /**
  * The names in a template that it may not use — surfaced as a save-time error.
@@ -148,8 +140,7 @@ export function findUnusableVariables(
   template: string,
   allowed: readonly TemplateVariable[] = TEMPLATE_VARIABLES,
 ): string[] {
-  const permitted = new Set<string>(allowed);
-  return readTemplateVariables(template).filter((name) => !permitted.has(name));
+  return findUnusable(template, allowed);
 }
 
 /**
@@ -164,10 +155,7 @@ export function stripDisallowedVariables(
   template: string,
   allowed: readonly TemplateVariable[],
 ): string {
-  const permitted = new Set<string>(allowed);
-  return template.replaceAll(PLACEHOLDER, (whole, rawName: string) =>
-    NAMES.has(rawName) && !permitted.has(rawName) ? '' : whole,
-  );
+  return stripDisallowed(template, allowed, NAMES);
 }
 
 /**
@@ -175,24 +163,7 @@ export function stripDisallowedVariables(
  * value that happens to contain braces cannot introduce a placeholder of its own.
  */
 export function renderTemplate(template: string, values: TemplateValues): string {
-  const rendered = template.replaceAll(PLACEHOLDER, (whole, rawName: string, rawTail: string) => {
-    if (!NAMES.has(rawName)) {
-      return whole;
-    }
-
-    const value = values[rawName as TemplateVariable];
-    const branches = rawTail ? rawTail.slice(1).split('|') : [];
-    if (value) {
-      return branches.length > 0 ? renderBranch(branches[0] ?? '', value) : value;
-    }
-
-    return branches.length > 1 ? (branches[1] ?? '') : '';
-  });
-
-  // WHY: nothing else is rewritten. Collapsing blank lines was tempting, but the
-  // operator controls emptiness through the fallback branch, and silently dropping
-  // their spacing would be the more surprising behaviour.
-  return rendered.trim();
+  return renderPlaceholders(template, values, NAMES);
 }
 
 /**
@@ -206,25 +177,8 @@ export function renderTemplate(template: string, values: TemplateValues): string
 export function parseTemplateText(
   value: unknown,
   label: string,
-  allowed?: readonly TemplateVariable[],
+  allowed: readonly TemplateVariable[] = TEMPLATE_VARIABLES,
   maxLength = MAX_TEMPLATE_LENGTH,
 ): string {
-  if (value === null || value === undefined || value === '') {
-    return '';
-  }
-
-  if (typeof value !== 'string') {
-    throw new Error(`${label} must be text`);
-  }
-
-  if (value.length > maxLength) {
-    throw new Error(`${label} must be ${maxLength} characters or fewer`);
-  }
-
-  const unusable = findUnusableVariables(value, allowed);
-  if (unusable.length > 0) {
-    throw new Error(`${label} cannot use: ${unusable.join(', ')}`);
-  }
-
-  return value;
+  return parseText(value, label, allowed, maxLength);
 }
