@@ -78,3 +78,4 @@ Each file has:
 | [026](./026_v0.8.2_dashboard-login.md) | v0.8.2 | The dashboard signs people in itself, and admin is a group |
 | [027](./027_v0.8.3_languages.md) | v0.8.3 | Pipit speaks English and Korean: a server default, a choice per feature, and each person's own |
 | [028](./028_v0.9.0_calendar.md) | v0.9.0 | The bot reads team calendars as a service account, one kind per calendar, and keeps events in memory |
+| [029](./029_v0.9.1_calendar-reminders.md) | v0.9.1 | Calendar reminders: per-kind timing, channel, mentions and wording, sent once, late but never after the event begins |
