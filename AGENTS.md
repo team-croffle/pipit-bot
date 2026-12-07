@@ -13,7 +13,7 @@ music, configured from one dashboard. This repository is one product made of thr
 | Embedded API | `src/api` (Hono)                                                | `/api/*` for the dashboard (signed in), `/internal/*` for the music worker (token), `/webhooks/github` |
 | Dashboard    | `dashboard/` (Yarn workspace)                                   | Vue 3, Vite, shadcn-vue, Tailwind — built to `dashboard/dist` and served at `GET /`                    |
 
-Node.js 18+, TypeScript (ESM), Yarn 4. Quality: `tsc`, oxlint, oxfmt, husky + lint-staged. Remote: GitHub
+Node.js 22+, TypeScript (ESM), Yarn 4. Quality: `tsc`, oxlint, oxfmt, husky + lint-staged. Remote: GitHub
 `team-croffle/pipit-bot` (`origin`), **public**.
 
 Reading order for a new task: [README.md](./README.md) (features, env, GitHub App setup) →

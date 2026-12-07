@@ -19,7 +19,7 @@ Built with Sapphire and discord.js. Music sources are **pluggable**: pipit-bot r
 
 ## Stack
 
-- Node.js 18+, TypeScript, Sapphire
+- Node.js 22+, TypeScript, Sapphire
 - discord.js v14, discord-player v7
 - Embedded **pipit-api** (job registry, internal callbacks, dashboard API)
 - PostgreSQL 16 (drizzle) for the data the bot keeps adding to; settings stay JSON files

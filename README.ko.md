@@ -19,7 +19,7 @@ Sapphire와 discord.js로 만들었습니다. 음악 소스는 **교체 가능**
 
 ## 스택
 
-- Node.js 18+, TypeScript, Sapphire
+- Node.js 22+, TypeScript, Sapphire
 - discord.js v14, discord-player v7
 - 내장 **pipit-api** (잡 레지스트리, 내부 콜백, 대시보드 API)
 - PostgreSQL 16(drizzle) — 봇이 계속 쌓는 데이터. 설정은 JSON 파일로 남습니다
