@@ -94,6 +94,8 @@ export const logs = {
     reaction_roles_publish: 'Publish reaction roles',
     calendar_settings: 'Save calendars',
     calendar_refresh: 'Read calendars again',
+    calendar_reminders: 'Save calendar reminders',
+    calendar_reminders_test: 'Send a test reminder',
     member_join: 'Joined',
     member_leave: 'Left',
   },

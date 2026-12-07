@@ -5,6 +5,8 @@
   import CalendarsCard from '@/components/calendar/calendars-card.vue';
   import ConnectionCard from '@/components/calendar/connection-card.vue';
   import EventsCard from '@/components/calendar/events-card.vue';
+  import RemindersCard from '@/components/calendar/reminders-card.vue';
+  import SentCard from '@/components/calendar/sent-card.vue';
   import PageHeader from '@/components/common/page-header.vue';
   import StateBlock from '@/components/common/state-block.vue';
   import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -13,6 +15,7 @@
     type CalendarKind,
     type CalendarSettings,
   } from '@/composables/use-calendar';
+  import { useCalendarReminders } from '@/composables/use-calendar-reminders';
   import { useFeatures } from '@/composables/use-features';
   import type { DashboardIdentity } from '@/types';
 
@@ -40,6 +43,7 @@
     refresh,
   } = useCalendar();
   const { load: loadFeatures } = useFeatures();
+  const { sent, guildId, sentLoading, sentError, loadSent } = useCalendarReminders();
 
   const days = ref(7);
   const kind = ref<CalendarKind | null>(null);
@@ -77,7 +81,7 @@
 
   watch([days, kind], () => void reloadEvents());
   onMounted(async () => {
-    await Promise.all([load(), reloadEvents(), loadFeatures()]);
+    await Promise.all([load(), reloadEvents(), loadFeatures(), loadSent()]);
   });
 </script>
 
@@ -130,6 +134,13 @@
             :kinds="overview.kinds"
           />
         </div>
+
+        <RemindersCard
+          :read-only="readOnly"
+          :locked="!overview.configured || !overview.enabled"
+          @saved="loadSent"
+        />
+        <SentCard :sent="sent" :loading="sentLoading" :error="sentError" :guild-id="guildId" />
       </div>
     </StateBlock>
   </div>
