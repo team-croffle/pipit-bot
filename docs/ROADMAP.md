@@ -94,11 +94,15 @@ the larger decisions behind them are in [decisions](./decisions/000_README.md).
 
 - Korean and English — channel messages in the server's default language (each feature can choose its own), personal replies and slash command descriptions in each person's Discord language, the dashboard in each person's choice
 
+### v0.9.0 — calendars
+
+- The team's Google calendars are read, and upcoming events shown on the dashboard and with `/calendar` in Discord. Each calendar holds one kind of event — birthdays, meetings, releases or team events
+
+### v0.9.1 — calendar reminders
+
+- Events are announced in Discord before they happen — timing, channel, roles to mention and wording set per kind on the dashboard, and reminders missed while the bot was down still go out
+
 ## Planned
-
-### v0.9 — calendars
-
-- Calendar integration, and reminders built on it: birthdays, meetings, release dates, team events
 
 ### v0.10 — getting ready for release, and integrations
 
