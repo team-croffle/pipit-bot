@@ -31,6 +31,9 @@ const RULES: ActionRule[] = [
     pattern: /^\/api\/calendar\/reminders\/test$/,
     action: 'calendar.reminders.test',
   },
+  { method: 'PUT', pattern: /^\/api\/blog$/, action: 'blog.settings' },
+  { method: 'POST', pattern: /^\/api\/blog\/check$/, action: 'blog.check' },
+  { method: 'POST', pattern: /^\/api\/blog\/test$/, action: 'blog.test' },
   { method: 'POST', pattern: /^\/api\/users$/, action: 'users.create' },
   { method: 'PATCH', pattern: /^\/api\/users\/([^/]+)$/, action: 'users.update', target: 1 },
   {
