@@ -49,6 +49,7 @@ export const logs: typeof en = {
     joinRoles: '입장 역할',
     reactionRoles: '리액션 롤',
     calendar: '캘린더',
+    blog: '블로그',
   },
   musicRequests: '음악 요청 기록',
   on: '켬',

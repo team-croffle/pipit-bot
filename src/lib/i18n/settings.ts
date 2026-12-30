@@ -29,6 +29,7 @@ export const MESSAGE_FEATURES = [
   'music',
   'recap',
   'calendar',
+  'blog',
 ] as const;
 export type MessageFeature = (typeof MESSAGE_FEATURES)[number];
 
@@ -49,6 +50,7 @@ function defaults(): LanguageSettings {
       music: null,
       recap: null,
       calendar: null,
+      blog: null,
     },
   };
 }

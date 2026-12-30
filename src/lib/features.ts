@@ -20,6 +20,7 @@ export const FEATURES = [
   'joinRoles',
   'reactionRoles',
   'calendar',
+  'blog',
 ] as const;
 
 export type Feature = (typeof FEATURES)[number];
@@ -52,6 +53,7 @@ function allOn(): Record<StoredFeature, boolean> {
     joinRoles: true,
     reactionRoles: true,
     calendar: true,
+    blog: true,
   };
 }
 

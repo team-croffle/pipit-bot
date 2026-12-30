@@ -47,6 +47,7 @@ export const logs = {
     joinRoles: 'Join roles',
     reactionRoles: 'Reaction roles',
     calendar: 'Calendar',
+    blog: 'Blog feeds',
   },
   musicRequests: 'Music request records',
   on: 'On',
