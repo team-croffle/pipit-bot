@@ -1,10 +1,10 @@
-import { readFile, mkdir, rename, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 
 import { container } from '@sapphire/framework';
 
 import { dataDir } from '../constants.js';
-import { loadSettingsFile } from '../settings-file.js';
+import { loadSettingsFile, writeSettingsFile } from '../settings-file.js';
 import { isLanguage, type Language } from './index.js';
 
 /**
@@ -115,10 +115,7 @@ async function carryRecapLanguage(): Promise<LanguageSettings | null> {
 }
 
 async function write(next: LanguageSettings): Promise<void> {
-  await mkdir(dirname(filePath), { recursive: true });
-  const temporary = `${filePath}.tmp`;
-  await writeFile(temporary, `${JSON.stringify(next, null, 2)}\n`, 'utf8');
-  await rename(temporary, filePath);
+  await writeSettingsFile(filePath, next);
 }
 
 export async function loadLanguageSettings(): Promise<LanguageSettings> {

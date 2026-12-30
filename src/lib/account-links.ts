@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { container } from '@sapphire/framework';
@@ -6,6 +6,7 @@ import { container } from '@sapphire/framework';
 import { dataDir } from './constants.js';
 import { getDb } from './db/client.js';
 import { migrateFile, type Transaction } from './db/migrate-file.js';
+import { writeSettingsFile } from './settings-file.js';
 import {
   createLinkedUser,
   findUserByDiscordId,
@@ -87,7 +88,7 @@ async function dropAccountsFromNotifySettings(afterMove: boolean): Promise<void>
 
   const hadLinks = Array.isArray(raw.accounts) && raw.accounts.length > 0;
   delete raw.accounts;
-  await writeFile(notifySettingsPath, `${JSON.stringify(raw, null, 2)}\n`, 'utf8');
+  await writeSettingsFile(notifySettingsPath, raw);
   if (hadLinks && afterMove) {
     container.logger.info('[db] took the account links out of github-notify.json');
   } else if (hadLinks) {

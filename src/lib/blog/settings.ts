@@ -1,11 +1,10 @@
 import { createHash } from 'node:crypto';
-import { mkdir, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 
 import { container } from '@sapphire/framework';
 
 import { dataDir } from '../constants.js';
-import { loadSettingsFile } from '../settings-file.js';
+import { loadSettingsFile, writeSettingsFile } from '../settings-file.js';
 
 /**
  * The blog settings (`data/blog-feeds.json`): which feeds the bot reads, how often, and
@@ -153,8 +152,7 @@ export function getBlogSettingsLoadError(): string | null {
 }
 
 export async function saveBlogSettings(next: BlogSettings): Promise<BlogSettings> {
-  await mkdir(dirname(filePath), { recursive: true });
-  await writeFile(filePath, `${JSON.stringify(next, null, 2)}\n`, 'utf8');
+  await writeSettingsFile(filePath, next);
   current = structuredClone(next);
   loadError = null;
 

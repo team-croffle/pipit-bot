@@ -1,9 +1,8 @@
-import { mkdir, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 
 import { dataDir } from '../../constants.js';
 import { isLanguage, type Language } from '../../i18n/index.js';
-import { loadSettingsFile } from '../../settings-file.js';
+import { loadSettingsFile, writeSettingsFile } from '../../settings-file.js';
 import { isTimeZone } from '../../time-zone.js';
 import { setRecordingGate } from './recorder.js';
 
@@ -121,8 +120,7 @@ export function getRecapSettingsLoadError(): string | null {
 }
 
 export async function saveRecapSettings(next: RecapSettings): Promise<RecapSettings> {
-  await mkdir(dirname(filePath), { recursive: true });
-  await writeFile(filePath, `${JSON.stringify(next, null, 2)}\n`, 'utf8');
+  await writeSettingsFile(filePath, next);
   current = { ...next };
   loadError = null;
   return getRecapSettings();

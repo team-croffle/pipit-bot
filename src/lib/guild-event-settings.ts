@@ -1,8 +1,8 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { dataDir } from './constants.js';
-import { loadSettingsFile } from './settings-file.js';
+import { loadSettingsFile, writeSettingsFile } from './settings-file.js';
 
 // WHY: Command channel and RSS belong to bot config (C), not this store.
 export interface GuildEventSettings {
@@ -140,8 +140,7 @@ export async function saveGuildEventSettings(
   next: GuildEventSettings,
 ): Promise<GuildEventSettings> {
   const parsed = parseGuildEventSettings(next);
-  await mkdir(dataDir, { recursive: true });
-  await writeFile(eventsPath, `${JSON.stringify(parsed, null, 2)}\n`, 'utf8');
+  await writeSettingsFile(eventsPath, parsed);
   cache = parsed;
   loadError = null;
   return parsed;

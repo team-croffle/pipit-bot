@@ -1,10 +1,9 @@
-import { mkdir, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 
 import { container } from '@sapphire/framework';
 
 import { dataDir } from '../constants.js';
-import { loadSettingsFile } from '../settings-file.js';
+import { loadSettingsFile, writeSettingsFile } from '../settings-file.js';
 import { DEFAULT_VOLUME, volumeFrom } from './volume.js';
 
 /**
@@ -71,11 +70,10 @@ export function getPlaybackOptions(): Readonly<PlaybackOptions> {
 }
 
 function save(): Promise<void> {
-  const snapshot = `${JSON.stringify(options, null, 2)}\n`;
+  const snapshot = { ...options };
   writing = writing
     .then(async () => {
-      await mkdir(dirname(filePath), { recursive: true });
-      await writeFile(filePath, snapshot, 'utf8');
+      await writeSettingsFile(filePath, snapshot);
     })
     .catch((error: unknown) => {
       container.logger?.warn('[playback-options] could not save:', error);

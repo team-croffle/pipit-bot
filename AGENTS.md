@@ -65,7 +65,7 @@ Discussion of a specific worker implementation does not belong in this repositor
   touches the driver. A file from before is moved in once with `migrateFile` and kept as `*.migrated`.
 - Runtime settings persist as JSON under `data/` (`runtime-config.json`, `guild-events.json`, `github-notify.json` —
   routing and the `teams` team-to-role map —, `playback-options.json`, `features.json`, `audit-settings.json`, `music-recap.json`, `auth-settings.json`, `language.json`, `calendar-settings.json`, `calendar-reminders.json`, `blog-feeds.json`). No hard-coded settings in source; every loader tolerates a missing file
-  and reports a damaged one (`loadSettingsFile`).
+  and reports a damaged one (`loadSettingsFile`), and every save goes through `writeSettingsFile`, which replaces the file whole.
 - GitHub notifications: one public route `POST /webhooks/github` with `X-Hub-Signature-256` verification; everything
   substituted into a message is sanitized (`sanitizeGithubText`), only mapped Discord ids may ping, embeds carry the
   link (no `SuppressEmbeds`). Read `src/lib/github/*.ts` headers before changing behaviour — each records **why**.

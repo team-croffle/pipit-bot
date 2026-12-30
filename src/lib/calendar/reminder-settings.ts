@@ -1,12 +1,11 @@
-import { mkdir, rename, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 
 import { container } from '@sapphire/framework';
 
 import { dataDir } from '../constants.js';
 import type { EmbedTemplate } from '../embed/template.js';
 import { isEmptyEmbed, parseVariableEmbed } from '../embed/variable-embed.js';
-import { loadSettingsFile } from '../settings-file.js';
+import { loadSettingsFile, writeSettingsFile } from '../settings-file.js';
 import { CALENDAR_KINDS, type CalendarKind } from './settings.js';
 
 /**
@@ -251,10 +250,7 @@ export function getReminderSettingsLoadError(): string | null {
 }
 
 export async function saveReminderSettings(next: ReminderSettings): Promise<ReminderSettings> {
-  await mkdir(dirname(filePath), { recursive: true });
-  const temporary = `${filePath}.tmp`;
-  await writeFile(temporary, `${JSON.stringify(next, null, 2)}\n`, 'utf8');
-  await rename(temporary, filePath);
+  await writeSettingsFile(filePath, next);
   current = copy(next);
   loadError = null;
   for (const listener of listeners) {
