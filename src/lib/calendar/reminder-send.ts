@@ -1,6 +1,7 @@
 import type { MessageCreateOptions } from 'discord.js';
 
 import { getConfiguredGuild } from '../discord-guild.js';
+import { postToChannel } from '../discord/post.js';
 import { describeUnmentionableRoles } from '../github/role-mentions.js';
 import { translator } from '../i18n/index.js';
 import { messageLanguage } from '../i18n/settings.js';
@@ -26,17 +27,7 @@ import { getCalendarSettings, type CalendarKind } from './settings.js';
 
 type Post = (channelId: string, options: MessageCreateOptions) => Promise<string>;
 
-let post: Post = async (channelId, options) => {
-  const channel = getConfiguredGuild()?.channels.cache.get(channelId);
-  if (!channel) {
-    throw new Error('The reminder channel no longer exists.');
-  }
-  if (!channel.isSendable()) {
-    throw new Error('The bot cannot post in the reminder channel.');
-  }
-  const message = await channel.send(options);
-  return message.id;
-};
+let post: Post = postToChannel;
 
 function channelFor(settings: ReminderSettings, kind: CalendarKind): string | null {
   return settings.kinds[kind].channelId ?? settings.channelId;
