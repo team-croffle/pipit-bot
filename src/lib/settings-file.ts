@@ -11,8 +11,10 @@
  * the original survives a later save, and the message travels to the dashboard.
  */
 
-import { copyFile, readFile } from 'node:fs/promises';
-import { basename } from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { chownSync, mkdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chown, copyFile, mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { basename, dirname } from 'node:path';
 
 import { container } from '@sapphire/framework';
 
@@ -70,4 +72,62 @@ function report<T>(options: LoadOptions<T>, what: string, error: unknown): strin
   const message = `${options.label} ${what}: ${detail}. Defaults are in use until the file is fixed or saved over.`;
   container.logger.error(`[settings] ${message}`);
   return message;
+}
+
+function serialize(value: unknown): string {
+  return `${JSON.stringify(value, null, 2)}\n`;
+}
+
+/**
+ * Writes a settings file whole or not at all.
+ *
+ * WHY beside it and then renamed: a stop in the middle of writing in place leaves half a
+ * file, which the next start can only set aside for defaults. The name is new each time,
+ * so two saves at once cannot mix.
+ *
+ * WHY the owner and mode are carried over: a rename puts a new file there. In a container
+ * it would belong to root, and the person who edits it on the host could no longer save.
+ */
+export async function writeSettingsFile(path: string, value: unknown): Promise<void> {
+  await mkdir(dirname(path), { recursive: true });
+  const before = await stat(path).catch(() => null);
+  const temporary = `${path}.${randomUUID()}.tmp`;
+  try {
+    await writeFile(temporary, serialize(value), {
+      mode: (before?.mode ?? 0o666) & 0o777,
+      flush: true,
+    });
+    if (before) {
+      // Only root may give a file away; anyone else already owns what they write.
+      await chown(temporary, before.uid, before.gid).catch(() => undefined);
+    }
+    await rename(temporary, path);
+  } catch (error) {
+    await rm(temporary, { force: true });
+    throw error;
+  }
+}
+
+/** The same for the one store that saves synchronously (runtime-config.ts). */
+export function writeSettingsFileSync(path: string, value: unknown): void {
+  mkdirSync(dirname(path), { recursive: true });
+  const before = statSync(path, { throwIfNoEntry: false });
+  const temporary = `${path}.${randomUUID()}.tmp`;
+  try {
+    writeFileSync(temporary, serialize(value), {
+      mode: (before?.mode ?? 0o666) & 0o777,
+      flush: true,
+    });
+    if (before) {
+      try {
+        chownSync(temporary, before.uid, before.gid);
+      } catch {
+        // As above.
+      }
+    }
+    renameSync(temporary, path);
+  } catch (error) {
+    rmSync(temporary, { force: true });
+    throw error;
+  }
 }

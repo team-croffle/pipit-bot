@@ -1,11 +1,10 @@
-import { mkdir, rename, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 
 import { container } from '@sapphire/framework';
 
 import { dataDir } from '../constants.js';
 import type { AuthEnvConfig } from '../env-auth.js';
-import { loadSettingsFile } from '../settings-file.js';
+import { loadSettingsFile, writeSettingsFile } from '../settings-file.js';
 
 /**
  * Which sign-in methods are switched on (`data/auth-settings.json`).
@@ -139,10 +138,7 @@ export async function saveAuthMethods(change: unknown): Promise<AuthMethodState[
     throw new Error('At least one sign-in method must stay on.');
   }
 
-  await mkdir(dirname(filePath), { recursive: true });
-  const temporary = `${filePath}.tmp`;
-  await writeFile(temporary, `${JSON.stringify(next, null, 2)}\n`, 'utf8');
-  await rename(temporary, filePath);
+  await writeSettingsFile(filePath, next);
   switches = next;
   fallback = false;
   return getAuthMethodStates();

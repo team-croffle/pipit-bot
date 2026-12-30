@@ -1,9 +1,8 @@
-import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { dataDir } from '../constants.js';
 import type { Language } from '../i18n/index.js';
-import { loadSettingsFile } from '../settings-file.js';
+import { loadSettingsFile, writeSettingsFile } from '../settings-file.js';
 import { defaultTemplateFor, LEGACY_DEFAULT_TEMPLATE } from './default-templates.js';
 import { parseEmbedTemplate, parseEmbedTemplateMap, type EmbedTemplate } from './embed-template.js';
 import { asTeamMappings, type GithubTeamMapping } from './team-mappings.js';
@@ -397,8 +396,7 @@ export async function saveGithubNotifySettings(
   next: GithubNotifySettings,
 ): Promise<GithubNotifySettings> {
   const parsed = parseGithubNotifySettings(next);
-  await mkdir(dataDir, { recursive: true });
-  await writeFile(settingsPath, `${JSON.stringify(parsed, null, 2)}\n`, 'utf8');
+  await writeSettingsFile(settingsPath, parsed);
   cache = parsed;
   loadError = null;
   return parsed;

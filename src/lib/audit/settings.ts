@@ -1,8 +1,7 @@
-import { mkdir, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 
 import { dataDir } from '../constants.js';
-import { loadSettingsFile } from '../settings-file.js';
+import { loadSettingsFile, writeSettingsFile } from '../settings-file.js';
 
 /**
  * How much the audit log keeps (`data/audit-settings.json`, a settings file a person can
@@ -51,8 +50,7 @@ export function getAuditSettingsLoadError(): string | null {
 }
 
 export async function saveAuditSettings(next: AuditSettings): Promise<AuditSettings> {
-  await mkdir(dirname(filePath), { recursive: true });
-  await writeFile(filePath, `${JSON.stringify(next, null, 2)}\n`, 'utf8');
+  await writeSettingsFile(filePath, next);
   current = next;
   loadError = null;
   return current;

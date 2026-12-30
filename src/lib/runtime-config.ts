@@ -1,5 +1,6 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+
+import { writeSettingsFileSync } from './settings-file.js';
 
 export interface RuntimeConfig {
   musicChannelIds: string[];
@@ -49,8 +50,7 @@ function writeToDisk(data: RuntimeConfig): void {
   if (!filePath) {
     return;
   }
-  mkdirSync(dirname(filePath), { recursive: true });
-  writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
+  writeSettingsFileSync(filePath, data);
 }
 
 export function initRuntimeConfig(path: string, defaults: RuntimeConfig): RuntimeConfig {

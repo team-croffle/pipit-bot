@@ -1,11 +1,10 @@
-import { mkdir, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 
 import { container } from '@sapphire/framework';
 
 import { dataDir } from './constants.js';
 import { getGithubNotifySettings, saveGithubNotifySettings } from './github/settings.js';
-import { loadSettingsFile } from './settings-file.js';
+import { loadSettingsFile, writeSettingsFile } from './settings-file.js';
 
 /**
  * The features an operator can switch off as a whole. Off means off everywhere: their
@@ -128,11 +127,10 @@ export function featureStates(): Record<Feature, boolean> {
 }
 
 function save(): Promise<void> {
-  const snapshot = `${JSON.stringify(stored, null, 2)}\n`;
+  const snapshot = { ...stored };
   writing = writing
     .then(async () => {
-      await mkdir(dirname(filePath), { recursive: true });
-      await writeFile(filePath, snapshot, 'utf8');
+      await writeSettingsFile(filePath, snapshot);
     })
     .catch((error: unknown) => {
       container.logger?.warn('[features] could not save:', error);
