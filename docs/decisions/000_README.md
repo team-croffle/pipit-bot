@@ -79,3 +79,4 @@ Each file has:
 | [027](./027_v0.8.3_languages.md) | v0.8.3 | Pipit speaks English and Korean: a server default, a choice per feature, and each person's own |
 | [028](./028_v0.9.0_calendar.md) | v0.9.0 | The bot reads team calendars as a service account, one kind per calendar, and keeps events in memory |
 | [029](./029_v0.9.1_calendar-reminders.md) | v0.9.1 | Calendar reminders: per-kind timing, channel, mentions and wording, sent once, late but never after the event begins |
+| [030](./030_v0.10.0_blog-feeds.md) | v0.10.0 | Blog feeds: new posts in one message per check, old ones never announced, and private addresses refused |
