@@ -25,7 +25,7 @@
 
   /** Not built yet — shown so the list reads as the whole plan. */
   const planned = computed(() => [
-    { key: 'polls', label: t('settings.plannedPolls'), to: '/polls', version: 'v0.10' },
+    { key: 'polls', label: t('settings.plannedPolls'), to: '/polls', version: 'v0.10.1' },
   ]);
 
   async function toggle(feature: Feature, on: boolean): Promise<void> {
