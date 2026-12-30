@@ -6,6 +6,7 @@ import { startAuditRetention } from './lib/audit/retention.js';
 import { loadAuditSettings } from './lib/audit/settings.js';
 import { startAuth } from './lib/auth/start.js';
 import { setAllowPrivateAddresses } from './lib/blog/address.js';
+import { startBlogWatch } from './lib/blog/poller.js';
 import { loadBlogSettings } from './lib/blog/settings.js';
 import { startCalendarWatch } from './lib/calendar/cache.js';
 import { setCalendarAccount } from './lib/calendar/google.js';
@@ -63,6 +64,7 @@ const main = async () => {
     setCalendarAccount(env.googleServiceAccount);
     startCalendarWatch();
     startReminderSchedule((reminder) => sendReminder(reminder));
+    startBlogWatch();
     startAuditRetention();
     startPlayRetention();
     startSentReminderRetention();

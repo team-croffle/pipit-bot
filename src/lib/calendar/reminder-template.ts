@@ -1,5 +1,6 @@
-import { escapeMarkdown, type APIEmbed } from 'discord.js';
+import type { APIEmbed } from 'discord.js';
 
+import { sanitizeExternalText } from '../embed/external-text.js';
 import type { EmbedTemplate } from '../embed/template.js';
 import { renderVariableEmbed } from '../embed/variable-embed.js';
 import { translator, type Language } from '../i18n/index.js';
@@ -12,30 +13,11 @@ import type { CalendarKind } from './settings.js';
  * the kind in the calendar's message language, filled with the event.
  *
  * WHY event text is escaped: anyone who can add an event to a shared calendar picks
- * its title and location. Escaping markdown and breaking `@` keeps a title from
- * forging a mention, `@everyone` or a masked link. The template itself is the
+ * its title and location (embed/external-text.ts). The template itself is the
  * operator's and keeps its markdown; mentions come only from the roles they chose.
  */
 
 const KNOWN = new Set<string>(REMINDER_VARIABLES);
-const ZERO_WIDTH_SPACE = '​';
-const TEXT_MAX = 200;
-const ESCAPE_OPTIONS = {
-  heading: true,
-  bulletedList: true,
-  numberedList: true,
-  maskedLink: true,
-} as const;
-
-export function sanitizeEventText(value: string | null): string {
-  if (!value) {
-    return '';
-  }
-  const collapsed = value.replaceAll(/\s+/g, ' ').trim();
-  const clipped = collapsed.length > TEXT_MAX ? `${collapsed.slice(0, TEXT_MAX)}…` : collapsed;
-  return escapeMarkdown(clipped, ESCAPE_OPTIONS).replaceAll('@', `@${ZERO_WIDTH_SPACE}`);
-}
-
 const COLORS: Record<CalendarKind, string> = {
   birthday: '#e9a23b',
   meeting: '#5865f2',
@@ -117,13 +99,13 @@ export function reminderValues(input: ReminderValuesInput): Record<ReminderVaria
       : dayLabel(startDay, language);
 
   return {
-    title: sanitizeEventText(event.title) || t('untitled'),
-    calendar: sanitizeEventText(event.calendarName),
+    title: sanitizeExternalText(event.title) || t('untitled'),
+    calendar: sanitizeExternalText(event.calendarName),
     kind: t(`kind.${event.kind}`),
     date,
     time: event.allDay ? '' : `<t:${Math.floor(Date.parse(event.start) / 1000)}:t>`,
     when,
-    location: sanitizeEventText(event.location),
+    location: sanitizeExternalText(event.location),
     link: event.link ?? '',
     mentions: input.mentions,
   };
