@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
 
+import Blog from './views/blog.vue';
 import Calendar from './views/calendar.vue';
 import Github from './views/github.vue';
 import Invites from './views/invites.vue';
@@ -34,6 +35,7 @@ export const router = createRouter({
     },
     { path: '/logs', name: 'logs', component: Logs },
     { path: '/calendar', name: 'calendar', component: Calendar },
+    { path: '/blog', name: 'blog', component: Blog },
     { path: '/polls', name: 'polls', component: Polls },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],

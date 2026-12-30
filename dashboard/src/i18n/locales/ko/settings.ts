@@ -22,13 +22,6 @@ export const settings: typeof en = {
   auditOff: '감사 로깅이 꺼져 있어 지금은 아무것도 남지 않습니다.',
   auditLoadFailed: '감사 설정을 불러오지 못했습니다.',
   auditSaveFailed: '감사 설정을 저장하지 못했습니다.',
-  rssTitle: '블로그 RSS 알림',
-  rssDescription: '등록한 여러 블로그의 새 글을 채널 하나로 모아 링크와 함께 안내합니다.',
-  rssBlog: '블로그',
-  rssUrl: 'RSS 주소',
-  rssStatus: '상태',
-  rssEmpty: '등록된 피드가 없습니다.',
-  rssAdd: '피드 추가',
   signIn: {
     title: '로그인 방법',
     description:

@@ -1,3 +1,4 @@
+import { blog } from './blog';
 import { calendar } from './calendar';
 import { common } from './common';
 import { embed } from './embed';
@@ -21,6 +22,7 @@ import { users } from './users';
 
 /** English — one namespace per area, one file per namespace (like the bot's resources). */
 export const en = {
+  blog,
   calendar,
   common,
   embed,

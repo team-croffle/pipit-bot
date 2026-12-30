@@ -1,4 +1,5 @@
 import type { en } from '../en';
+import { blog } from './blog';
 import { calendar } from './calendar';
 import { common } from './common';
 import { embed } from './embed';
@@ -22,6 +23,7 @@ import { users } from './users';
 
 /** 한국어. Every namespace mirrors English. */
 export const ko: typeof en = {
+  blog,
   calendar,
   common,
   embed,

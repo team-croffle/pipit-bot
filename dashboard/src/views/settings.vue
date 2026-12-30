@@ -10,24 +10,8 @@
   import LanguageCard from '@/components/settings/language-card.vue';
   import SignInMethodsCard from '@/components/settings/sign-in-methods-card.vue';
   import { Badge } from '@/components/ui/badge';
-  import { Button } from '@/components/ui/button';
-  import {
-    Card,
-    CardAction,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-  } from '@/components/ui/card';
+  import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
   import { Switch } from '@/components/ui/switch';
-  import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-  } from '@/components/ui/table';
   import { FEATURE_LIST, useFeatures, type Feature } from '@/composables/use-features';
   import type { DashboardIdentity } from '@/types';
 
@@ -234,41 +218,6 @@
       </Card>
 
       <RecapSettingsCard :read-only="readOnly" />
-
-      <Card>
-        <CardHeader>
-          <CardTitle class="text-base">{{ t('settings.rssTitle') }}</CardTitle>
-          <CardDescription>{{ t('settings.rssDescription') }}</CardDescription>
-          <CardAction>
-            <Badge variant="secondary">{{
-              t('common.plannedBadge', { version: 'v0.10.0' })
-            }}</Badge>
-          </CardAction>
-        </CardHeader>
-        <CardContent class="flex flex-col gap-4">
-          <div class="overflow-x-auto">
-            <Table class="min-w-120">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{{ t('settings.rssBlog') }}</TableHead>
-                  <TableHead>{{ t('settings.rssUrl') }}</TableHead>
-                  <TableHead class="w-28">{{ t('settings.rssStatus') }}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                <TableRow>
-                  <TableCell class="text-muted-foreground" colspan="3">
-                    {{ t('settings.rssEmpty') }}
-                  </TableCell>
-                </TableRow>
-              </TableBody>
-            </Table>
-          </div>
-          <Button variant="outline" size="sm" class="self-start" disabled>{{
-            t('settings.rssAdd')
-          }}</Button>
-        </CardContent>
-      </Card>
     </div>
   </div>
 </template>
