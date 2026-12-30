@@ -1,5 +1,6 @@
 import { container } from '@sapphire/framework';
 
+import { getConfiguredGuild } from '../discord-guild.js';
 import { isEnabled, onFeatureChange } from '../features.js';
 import { calendarStatuses, upcomingEvents } from './cache.js';
 import { dueReminders, type DueReminder } from './reminder-plan.js';
@@ -19,6 +20,10 @@ import { getCalendarSettings } from './settings.js';
  * WHY every minute and not a timer per reminder: events come and go with every read of
  * the calendars, and a minute's lateness on "10 minutes before" costs nothing. One tick
  * that asks "what is due now?" cannot fall out of step with the cache.
+ *
+ * Nothing is claimed while Discord is not connected (at start, or after a lost
+ * connection): a claimed reminder that fails is not tried again, so it would be lost. The
+ * next tick finds it still due.
  *
  * Nothing is sent before the calendars have been read once — an empty cache at start is
  * not "no events".
@@ -59,6 +64,9 @@ export async function runReminders(now = new Date()): Promise<number> {
 
   let handled = 0;
   for (const reminder of due) {
+    if (!getConfiguredGuild()) {
+      break;
+    }
     const id = await claimReminder({
       calendarId: reminder.event.calendarId,
       eventId: reminder.event.id,
