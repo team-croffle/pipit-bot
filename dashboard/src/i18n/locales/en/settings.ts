@@ -20,13 +20,6 @@ export const settings = {
   auditOff: 'Audit logging is off, so nothing is recorded right now.',
   auditLoadFailed: 'The audit settings could not be loaded.',
   auditSaveFailed: 'The audit settings could not be saved.',
-  rssTitle: 'Blog RSS notifications',
-  rssDescription: 'Gathers new posts from the registered blogs into one channel, with links.',
-  rssBlog: 'Blog',
-  rssUrl: 'RSS URL',
-  rssStatus: 'Status',
-  rssEmpty: 'No feeds registered.',
-  rssAdd: 'Add feed',
   signIn: {
     title: 'Sign-in methods',
     description:

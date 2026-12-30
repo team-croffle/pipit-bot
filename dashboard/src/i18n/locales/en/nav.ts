@@ -7,6 +7,7 @@ export const nav = {
   invites: 'Invite logger',
   reactionRoles: 'Reaction roles',
   calendar: 'Calendar',
+  blog: 'Blog feeds',
   polls: 'Polls',
   operations: 'Operations',
   settlement: 'Music recap',
