@@ -15,7 +15,8 @@ export type MessageFeature =
   | 'reactionRoles'
   | 'music'
   | 'recap'
-  | 'calendar';
+  | 'calendar'
+  | 'blog';
 
 export interface LanguageSettings {
   dashboard: Language | null;

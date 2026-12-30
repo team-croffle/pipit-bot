@@ -11,7 +11,8 @@ export type Feature =
   | 'memberMessages'
   | 'joinRoles'
   | 'reactionRoles'
-  | 'calendar';
+  | 'calendar'
+  | 'blog';
 
 /** Why a switch cannot go on (the calendar without a service account). */
 export type FeatureUnavailable = 'no-credentials';
@@ -51,6 +52,7 @@ export const FEATURE_LIST: FeatureItem[] = [
   featureItem('joinRoles', '/invites'),
   featureItem('reactionRoles', '/reaction-roles'),
   featureItem('calendar', '/calendar'),
+  featureItem('blog', '/blog'),
 ];
 
 /** Which switches govern a page — the notice above it names the ones that are off. */
@@ -61,6 +63,7 @@ export const PAGE_FEATURES: Record<string, Feature[]> = {
   '/invites': ['invites', 'memberMessages', 'joinRoles'],
   '/reaction-roles': ['reactionRoles'],
   '/calendar': ['calendar'],
+  '/blog': ['blog'],
 };
 
 /** The sidebar dims an item whose main feature is off. */
@@ -71,6 +74,7 @@ export const NAV_FEATURE: Record<string, Feature> = {
   '/invites': 'invites',
   '/reaction-roles': 'reactionRoles',
   '/calendar': 'calendar',
+  '/blog': 'blog',
 };
 
 /** One copy for the whole app: the sidebar, the page notice and the settings page share it. */

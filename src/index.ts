@@ -5,6 +5,7 @@ import { loadAccountLinks } from './lib/account-links.js';
 import { startAuditRetention } from './lib/audit/retention.js';
 import { loadAuditSettings } from './lib/audit/settings.js';
 import { startAuth } from './lib/auth/start.js';
+import { loadBlogSettings } from './lib/blog/settings.js';
 import { startCalendarWatch } from './lib/calendar/cache.js';
 import { setCalendarAccount } from './lib/calendar/google.js';
 import { startReminderSchedule } from './lib/calendar/reminder-scheduler.js';
@@ -55,6 +56,7 @@ const main = async () => {
     await loadPlaybackOptions();
     await loadCalendarSettings();
     await loadReminderSettings();
+    await loadBlogSettings();
     startWorkerWatch();
     setCalendarAccount(env.googleServiceAccount);
     startCalendarWatch();

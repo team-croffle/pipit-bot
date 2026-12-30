@@ -26,6 +26,10 @@ export const features = {
     label: 'Calendar',
     help: '/calendar and the calendar page read the team calendars. Off leaves the settings in place.',
   },
+  blog: {
+    label: 'Blog feeds',
+    help: 'Announces new posts from the registered blogs. Off stops reading the feeds and leaves the settings in place.',
+  },
   unavailable: {
     'no-credentials': 'Needs a Google service account key in the environment first.',
   },

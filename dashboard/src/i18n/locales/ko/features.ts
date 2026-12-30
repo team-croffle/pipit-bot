@@ -28,6 +28,10 @@ export const features: typeof en = {
     label: '캘린더',
     help: '/calendar와 캘린더 페이지가 팀 캘린더를 읽습니다. 꺼도 설정은 남습니다.',
   },
+  blog: {
+    label: '블로그',
+    help: '등록한 블로그의 새 글을 알립니다. 끄면 피드를 읽지 않고 설정은 남습니다.',
+  },
   unavailable: {
     'no-credentials': '먼저 환경 변수에 Google 서비스 계정 키가 있어야 합니다.',
   },
