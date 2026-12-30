@@ -66,6 +66,10 @@ export function isNewPost(published: Date | null, firstReadAt: Date, now: Date):
   return at >= firstReadAt.getTime() - DAY_MS && at >= now.getTime() - SEEN_RETENTION_DAYS * DAY_MS;
 }
 
+function sameness(post: { link: string | null; title: string }): string {
+  return `${post.link ?? ''}\n${post.title}`;
+}
+
 /**
  * Records one read of a feed. Returns the row ids, by post key, of the posts to announce
  * — none on a feed's first read.
@@ -87,8 +91,22 @@ export async function recordRead(read: FeedRead, now = new Date()): Promise<Map<
         .returning({ firstReadAt: blogFeedsRead.firstReadAt });
       firstReadAt = feed ? new Date(feed.firstReadAt) : null;
     }
+    const keys = read.posts.map((post) => post.key);
+    // WHY link and title count too: some sites put the build time in a post's id, so
+    // every rebuild gives every post a new one.
+    const known = new Set(
+      (
+        await tx
+          .select({ link: blogPostsSeen.link, title: blogPostsSeen.title })
+          .from(blogPostsSeen)
+          .where(eq(blogPostsSeen.feedId, read.feedId))
+      ).map(sameness),
+    );
     const announces = (post: PostToRecord) =>
-      !read.quiet && firstReadAt !== null && isNewPost(post.published, firstReadAt, now);
+      !read.quiet &&
+      firstReadAt !== null &&
+      isNewPost(post.published, firstReadAt, now) &&
+      !(post.link && known.has(sameness(post)));
 
     const announced = new Map<string, number>();
     if (read.posts.length > 0) {
@@ -120,15 +138,7 @@ export async function recordRead(read: FeedRead, now = new Date()): Promise<Map<
       await tx
         .update(blogPostsSeen)
         .set({ lastSeenAt: at })
-        .where(
-          and(
-            eq(blogPostsSeen.feedId, read.feedId),
-            inArray(
-              blogPostsSeen.postKey,
-              read.posts.map((post) => post.key),
-            ),
-          ),
-        );
+        .where(and(eq(blogPostsSeen.feedId, read.feedId), inArray(blogPostsSeen.postKey, keys)));
     }
 
     // Only here, right after a read: a feed that cannot be read keeps all its rows.

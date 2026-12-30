@@ -26,6 +26,8 @@ export interface EnvConfig {
   githubApp: GithubAppConfig | null;
   /** Reads team calendars (env-google.ts); null leaves the calendar off. */
   googleServiceAccount: GoogleServiceAccountConfig | null;
+  /** Lets blog feeds come from private addresses (blog/address.ts); off unless set to true. */
+  blogAllowPrivateAddresses: boolean;
   dashboardAdminGroups: string[];
   /** Dashboard sign-in (env-auth.ts). */
   auth: AuthEnvConfig;
@@ -209,6 +211,8 @@ export function loadEnv(): EnvConfig {
     githubWebhookSecret: process.env.GITHUB_WEBHOOK_SECRET?.trim() || null,
     githubApp: parseGithubApp(),
     googleServiceAccount: parseGoogleServiceAccount(),
+    blogAllowPrivateAddresses:
+      process.env.BLOG_ALLOW_PRIVATE_ADDRESSES?.trim().toLowerCase() === 'true',
     dashboardAdminGroups: parseGroupList(process.env.DASHBOARD_ADMIN_GROUPS, ['pipit-admins']),
     auth: parseAuthEnv(nodeEnv),
     dashboardUrl: parseDashboardUrl(),
