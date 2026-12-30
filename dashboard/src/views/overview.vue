@@ -11,6 +11,7 @@
   import { Badge } from '@/components/ui/badge';
   import { Button } from '@/components/ui/button';
   import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+  import { FEATURE_LIST, useFeatures, type Feature } from '@/composables/use-features';
   import { intlLocale } from '@/i18n';
   import type {
     DashboardIdentity,
@@ -23,6 +24,7 @@
   const { t } = useI18n();
   const { me } = defineProps<{ me: DashboardIdentity }>();
 
+  const { states, load: loadFeatures } = useFeatures();
   const playback = ref<PlaybackState | null>(null);
   const github = ref<GithubNotifySettings | null>(null);
   const deliveries = ref<GithubDelivery[]>([]);
@@ -71,14 +73,25 @@
       : t('overview.defaults');
   });
 
-  const features = computed<{ label: string; on: boolean; to: string; planned?: string }[]>(() => [
-    { label: t('overview.featureMusic'), on: true, to: '/music' },
-    { label: t('overview.featureGithub'), on: github.value?.enabled ?? false, to: '/github' },
-    { label: t('overview.featureInvites'), on: true, to: '/invites' },
-    { label: t('overview.featureReactionRoles'), on: true, to: '/reaction-roles' },
-    { label: t('overview.featureAudit'), on: true, to: '/logs' },
-    { label: t('overview.featureRecap'), on: true, to: '/settlement' },
-  ]);
+  /** The switches as they are; the recap has none of its own and goes with music. */
+  const features = computed(() =>
+    [
+      ...FEATURE_LIST.map(({ key, label, to }) => ({ id: key as string, key, label, to })),
+      {
+        id: 'recap',
+        key: 'music' as Feature,
+        label: t('overview.featureRecap'),
+        to: '/settlement',
+      },
+    ].map(({ id, key, label, to }) => ({ id, label, to, on: states.value?.[key] })),
+  );
+
+  function stateLabel(on: boolean | undefined): string {
+    if (on === undefined) {
+      return t('overview.unknown');
+    }
+    return on ? t('overview.on') : t('overview.off');
+  }
 
   function outcomeVariant(
     outcome: GithubDelivery['outcome'],
@@ -95,6 +108,7 @@
   }
 
   onMounted(async () => {
+    void loadFeatures();
     // Each panel is independent, so one failing endpoint should not blank the page.
     const [playbackResult, jobsResult, githubResult, deliveryResult] = await Promise.allSettled([
       fetchJson<PlaybackState>('/api/music/playback'),
@@ -215,7 +229,11 @@
             </CardHeader>
             <CardContent>
               <ul class="flex list-none flex-col gap-1 p-0">
-                <li v-for="feature in features" :key="feature.label">
+                <li
+                  v-for="feature in features"
+                  :key="feature.id"
+                  :data-overview-feature="feature.id"
+                >
                   <RouterLink
                     :to="feature.to"
                     class="hover:bg-muted focus-visible:ring-ring/50 -mx-2 flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
@@ -226,15 +244,8 @@
                       aria-hidden="true"
                     />
                     <span class="truncate">{{ feature.label }}</span>
-                    <Badge
-                      v-if="feature.planned"
-                      variant="outline"
-                      class="ml-auto shrink-0 px-1.5 py-0 text-[0.65rem]"
-                    >
-                      {{ feature.planned }}
-                    </Badge>
-                    <span v-else class="text-muted-foreground ml-auto shrink-0 text-xs">
-                      {{ feature.on ? t('overview.on') : t('overview.off') }}
+                    <span class="text-muted-foreground ml-auto shrink-0 text-xs">
+                      {{ stateLabel(feature.on) }}
                     </span>
                   </RouterLink>
                 </li>
