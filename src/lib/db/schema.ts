@@ -229,3 +229,39 @@ export const calendarRemindersSent = pgTable(
     index('calendar_reminders_sent_claimed').on(table.claimedAt),
   ],
 );
+
+/**
+ * Blog feeds that were read at least once (blog/seen-store.ts). The first read of a feed
+ * records its posts without announcing them, and only this row tells a first read from a
+ * feed that was empty until now.
+ */
+export const blogFeedsRead = pgTable('blog_feeds_read', {
+  feedId: text('feed_id').primaryKey(),
+  url: text('url').notNull(),
+  firstReadAt: timestamp('first_read_at', { withTimezone: true, mode: 'string' }).notNull(),
+  lastReadAt: timestamp('last_read_at', { withTimezone: true, mode: 'string' }).notNull(),
+});
+
+/**
+ * Blog posts the bot has seen, one row per feed and post, so a post is announced once
+ * across restarts. Kept while the feed still lists the post, and 90 days after.
+ */
+export const blogPostsSeen = pgTable(
+  'blog_posts_seen',
+  {
+    id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+    feedId: text('feed_id').notNull(),
+    postKey: text('post_key').notNull(),
+    blogName: text('blog_name').notNull(),
+    title: text('title').notNull(),
+    link: text('link'),
+    firstSeenAt: timestamp('first_seen_at', { withTimezone: true, mode: 'string' }).notNull(),
+    lastSeenAt: timestamp('last_seen_at', { withTimezone: true, mode: 'string' }).notNull(),
+    channelId: text('channel_id'),
+    messageId: text('message_id'),
+    /** `seen` (never announced), or `pending` while sending, then `sent` or `failed`. */
+    outcome: text('outcome').notNull(),
+    detail: text('detail'),
+  },
+  (table) => [uniqueIndex('blog_posts_seen_once').on(table.feedId, table.postKey)],
+);
