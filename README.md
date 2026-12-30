@@ -12,6 +12,7 @@
 - **Reaction roles** — the bot publishes a panel message and hands out roles as members react to it
 - **Invite logger** — join and leave messages, arrivals counted per invite, a record channel, roles on join
 - **Audit log** — who did what from the dashboard and in Discord, GitHub deliveries and member arrivals, kept for 90 days
+- **Blog feeds** — new posts from the blogs you register (RSS or Atom), gathered into one channel
 - **Music** — shared playback for the voice channel, backed by a pluggable music worker
 - **Dashboard** — every setting above, light and dark, behind its own sign-in page: password accounts, your OIDC provider, Discord or GitHub
 
@@ -42,6 +43,8 @@ GITHUB_APP_INSTALLATION_ID=
 # Google service account that reads the team calendars (optional, see Calendar)
 GOOGLE_SERVICE_ACCOUNT_KEY_PATH=
 GOOGLE_SERVICE_ACCOUNT_KEY=
+# true lets blog feeds come from private addresses (see Blog feeds); default: false
+BLOG_ALLOW_PRIVATE_ADDRESSES=
 MUSIC_WORKER_URL=http://music-worker:8080
 # PostgreSQL (required); the workspace compose sets these for its postgres service
 DATABASE_HOST=
@@ -117,7 +120,7 @@ The server defaults and the per-feature overrides are on the settings page's **L
 
 ### Data: a database and `data/`
 
-What the bot **produces and keeps adding to** lives in **PostgreSQL** (required): tracked GitHub messages, the music channels' banner messages, invite counts, the audit log, playlists, reaction-role panels, the dashboard's users and their sessions (with the GitHub ↔ Discord account links) the music play history and the calendar reminders that were sent. **Settings a person opens and edits** stay JSON files under `data/` (`runtime-config.json`, `guild-events.json`, `github-notify.json`, `playback-options.json`, `features.json`, `audit-settings.json`, `music-recap.json`, `auth-settings.json`, `language.json`, `calendar-settings.json`, `calendar-reminders.json`; gitignored) — when the dashboard is locked out, they can still be fixed in an editor. Mount `./pipit-bot/data:/app/data` in Docker.
+What the bot **produces and keeps adding to** lives in **PostgreSQL** (required): tracked GitHub messages, the music channels' banner messages, invite counts, the audit log, playlists, reaction-role panels, the dashboard's users and their sessions (with the GitHub ↔ Discord account links) the music play history, the calendar reminders that were sent and the blog posts that were seen. **Settings a person opens and edits** stay JSON files under `data/` (`runtime-config.json`, `guild-events.json`, `github-notify.json`, `playback-options.json`, `features.json`, `audit-settings.json`, `music-recap.json`, `auth-settings.json`, `language.json`, `calendar-settings.json`, `calendar-reminders.json`, `blog-feeds.json`; gitignored) — when the dashboard is locked out, they can still be fixed in an editor. Mount `./pipit-bot/data:/app/data` in Docker.
 
 - **Starting** — the bot waits for the database for up to two minutes (a container that is still starting is fine), then applies its migrations. Without a database to connect to it does not start
 - **Upgrading from a release without a database** — on its first start the bot moves each file it now keeps in the database into it, once, and renames the file to `*.migrated` (it is not deleted). The log says what was moved
@@ -280,15 +283,30 @@ The **알림** card on the calendar page announces events in Discord before they
 - **Recent reminders** — the last 60 days on the same page: when, which event, sent or failed and why, with a link to the message
 - **Settings** — `data/calendar-reminders.json`; what was sent is kept in the database for 60 days
 
+## Blog feeds
+
+The bot reads the blogs you register and announces their new posts in one channel. Set it up on the dashboard's **블로그** (Blog feeds) page ([decision 030](./docs/decisions/030_v0.10.0_blog-feeds.md)):
+
+1. Choose the channel. The bot needs **View Channel**, **Send Messages** and **Embed Links** there
+2. Add each blog's RSS or Atom address — often `/rss.xml`, `/feed` or `/atom.xml` — and save. The status turns to **OK** once it has been read
+
+- **One message per check** — every 15, 30 (the default) or 60 minutes the bot reads all the feeds, and the new posts it finds go out together: a line each with the blog's name and the linked title, up to ten, the rest counted. Nobody is ever mentioned, and titles are escaped, so a post cannot forge a mention or a link
+- **What counts as new** — posts already there when a blog is added are not announced; neither are posts found while no channel is chosen or the feature is off. Posts from while the bot was down are. Each goes out once; a failed message is recorded with its reason and not retried
+- **Look** — the message's title and colour, with a preview; untouched, the title follows the feature's message language (see [Languages](#languages)). **Send a test** posts two sample posts
+- **Status** — each blog shows when it was last checked and why it could not be read. **Check now** reads them all at once, at most once a minute
+- **Limits** — 20 blogs; a feed may take 10 seconds, 2 MB and 3 redirects. A post whose id and title both change looks new
+- **Private addresses** — an address on a private network (`127.x`, `10.x`, `192.168.x`, …) is refused, whether written out, behind a name or redirected to. `BLOG_ALLOW_PRIVATE_ADDRESSES=true` lifts that for a blog on your own network; be aware that dashboard admins can then make the bot request internal addresses
+- **Settings** — `data/blog-feeds.json`; the posts seen are kept in the database for as long as the feed lists them, and 90 days after
+
 ## Feature switches
 
-The **설정** page switches eight features on and off: music, GitHub notifications, the audit log, invite tracking, join and leave messages, join roles, reaction roles and the calendar. The calendar switch can go on only once a Google service account is configured. A missing `data/features.json` means everything is on, as before; the GitHub switch is the same as the master switch on the GitHub page.
+The **설정** page switches nine features on and off: music, GitHub notifications, the audit log, invite tracking, join and leave messages, join roles, reaction roles, the calendar and blog feeds. The calendar switch can go on only once a Google service account is configured. A missing `data/features.json` means everything is on, as before; the GitHub switch is the same as the master switch on the GitHub page.
 
 Off means off everywhere:
 
 - **Commands** — a switched-off feature's slash commands leave Discord's menus (music's commands, `/remind` for GitHub, `/calendar` for the calendar) and come back when it is switched on; Discord can take a moment to show the change. `/help` lists only what is on
 - **Music** — switching it off stops playback and leaves the voice channel; the music channel's banner says music is off and messages there are left alone
-- **The others** — nothing is recorded while the audit log is off (the switching itself is); invites are neither traced nor counted and the record channel stays quiet; join and leave messages and join roles are skipped; reacting to a reaction-role panel does nothing
+- **The others** — nothing is recorded while the audit log is off (the switching itself is); invites are neither traced nor counted and the record channel stays quiet; join and leave messages and join roles are skipped; reacting to a reaction-role panel does nothing; blog feeds are not read, and what was posted meanwhile is not announced when they are switched on again
 - **Dashboard** — a page whose feature is off still opens, with a notice and a link back to the settings; its sidebar item is dimmed
 
 ## Source abstraction
