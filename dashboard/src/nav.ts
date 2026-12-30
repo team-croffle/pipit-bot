@@ -45,7 +45,7 @@ export const navSections: NavSection[] = [
       { to: '/reaction-roles', label: 'nav.reactionRoles', icon: Smile },
       { to: '/calendar', label: 'nav.calendar', icon: CalendarDays },
       { to: '/blog', label: 'nav.blog', icon: Rss },
-      { to: '/polls', label: 'nav.polls', icon: ListChecks, planned: 'v0.10' },
+      { to: '/polls', label: 'nav.polls', icon: ListChecks, planned: 'v0.10.1' },
     ],
   },
   {

@@ -13,7 +13,7 @@
   <PlannedView
     :title="t('planned.polls.title')"
     :description="t('planned.polls.description')"
-    version="v0.10"
+    version="v0.10.1"
     :icon="ListChecks"
     :points="points"
   />
